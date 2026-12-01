@@ -276,9 +276,13 @@ Guides: `docs/ntfy.md`, `docs/alerts.md`; commands: `scripts/ntfy`,
   work.
 - Keep its independent SQLite/config storage outside the media pool and backend
   loopback-only.
-- The login username is admin (a regular scoped user, not an admin role). Use the
-  documented offline rotate-account workflow for an existing ohara login; preserve
-  its account ID, ACLs, tokens and message cache.
+- The login username is admin. A fresh setup makes it a regular user scoped to
+  ohara-alerts; giving it ntfy's administrator role is an owner decision applied
+  with `scripts/ntfy promote-admin` (reverse: `demote-admin`), never by editing
+  the settings by hand. On this host the owner promoted it on 2026-12-01; do not
+  demote it or add accounts without an owner decision. Use the documented offline
+  rotate-account workflow for an existing ohara login; preserve its account ID,
+  role, ACLs, tokens and message cache.
 - An explicit owner `NTFY_ALLOW_SHORT_PASSWORD` exception affects ntfy only; keep
   nonempty/72-byte bounds.
 - Ask for phone platform and obtain explicit approval before enabling the ntfy.sh

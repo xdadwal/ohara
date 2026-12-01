@@ -450,6 +450,114 @@ def rotate_account(c, root):
     print('Private rollback backup: ' + str(backup))
 
 
+def with_role(server, role):
+    """Return the server settings with the login account in ROLE ('user' or 'admin').
+
+    ntfy refuses to start when an administrator has topic entries, because the
+    role already covers every topic. Promotion therefore removes the account's
+    entries and demotion restores the single alerts topic. Other accounts, their
+    entries, tokens and every other setting are returned unchanged.
+    """
+    import copy
+
+    if role not in {'user', 'admin'}:
+        raise ValueError('ntfy role must be user or admin')
+    d = copy.deepcopy(server)
+    entries = [x for x in d.get('auth-users', []) if x.split(':', 1)[0] == USER]
+    if len(entries) != 1 or entries[0].rsplit(':', 1)[1] not in {'user', 'admin'}:
+        raise ValueError('Expected one configured ntfy login account; preserve and inspect')
+    d['auth-users'] = [
+        x.rsplit(':', 1)[0] + ':' + role if x.split(':', 1)[0] == USER else x
+        for x in d['auth-users']
+    ]
+    others = [x for x in d.get('auth-access', []) if x.split(':', 1)[0] != USER]
+    d['auth-access'] = others if role == 'admin' else [USER + ':' + TOPIC + ':rw'] + others
+    return d
+
+
+def account_role(c):
+    """The login account's role as ntfy itself stores it."""
+    from contextlib import closing
+    import sqlite3
+
+    database = settings(c)[1] / 'data/auth.db'
+    if database.is_symlink() or not database.is_file():
+        raise ValueError('Expected private ntfy auth database')
+    with closing(sqlite3.connect('file:' + str(database) + '?mode=ro', uri=True)) as db:
+        rows = db.execute('SELECT role FROM user WHERE user=?', (USER,)).fetchall()
+    if len(rows) != 1:
+        raise ValueError('Expected one ntfy login account; preserve and inspect')
+    return rows[0][0]
+
+
+def set_role(c, root, role):
+    """Explicit owner decision: make the login account an administrator, or scope it again.
+
+    Rewrites only that account's role and topic entries in the existing settings,
+    restarts ntfy and verifies the result. The password, account ID, tokens,
+    subscriptions, other accounts and cached messages are preserved. A failed
+    start or verification restores the previous settings.
+    """
+    import tempfile
+
+    storage(c)
+    _, base, _, _ = settings(c)
+    server = base / 'config/server.yml'
+    before = server.read_bytes()
+    owner = server.stat()
+    current = read_server(server)
+    wanted = with_role(current, role)
+    if wanted == current and account_role(c) == role:
+        print(f'ntfy login account already has the {role} role; nothing changed')
+        return
+    backup = root / 'local/ntfy-backups' / datetime.datetime.now().strftime('%Y%m%d-%H%M%S-role')
+    for directory in (root / 'local', backup.parent, backup):
+        host.ensure_directory(directory, os.getuid(), os.getgid(), 0o700)
+    config.create_file(backup / 'server.yml', before.decode(), 0o600)
+
+    def write(data):
+        fd, name = tempfile.mkstemp(prefix='.ntfy-role-', dir=server.parent)
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(name, owner.st_mode & 0o777)
+            if os.geteuid() == 0:
+                os.chown(name, owner.st_uid, owner.st_gid)
+            os.replace(name, server)
+        finally:
+            if os.path.exists(name):
+                os.unlink(name)
+
+    def restart():
+        compose(
+            c, root, ['up', '-d', '--force-recreate', '--wait', '--wait-timeout', '90'], timeout=180
+        )
+
+    try:
+        write((json.dumps(wanted, indent=2) + '\n').encode())
+        restart()
+        status(c, root)
+        if account_role(c) != role:
+            raise ValueError('ntfy did not apply the requested role')
+        other = request('/ohara-role-check-' + os.urandom(6).hex() + '/json?poll=1', root)[0]
+        if (other == 200) != (role == 'admin'):
+            raise ValueError('ntfy topic access does not match the requested role')
+    except Exception:
+        write(before)
+        restart()
+        raise RuntimeError(
+            'ntfy role change failed; previous settings restored; inspect privately'
+        ) from None
+    if role == 'admin':
+        print('ntfy login account is now an administrator: every topic and user management.')
+        print('Anonymous access stays denied; other accounts, tokens and messages are preserved.')
+    else:
+        print('ntfy login account is scoped to the ' + TOPIC + ' topic again.')
+    print('Private rollback copy: ' + str(backup))
+
+
 READER = 'homepage-reader'
 
 

@@ -100,10 +100,39 @@ overwritten by auth-users on the next restart.
 Declarative user/ACL configuration is provisioned by ntfy at startup; preserve
 it rather than removing entries, which upstream may interpret as user deletion.
 
-The `admin` account is a regular user with read/write access only to topic
-`ohara-alerts`. Anonymous reads and writes are denied, including with a guessed
-topic name. Other topics are denied. No administrator password or access token
-is invented. The web app itself and health endpoint remain publicly readable;
+A fresh setup creates `admin` as a regular user with read/write access only to
+topic `ohara-alerts`. Anonymous reads and writes are denied, including with a
+guessed topic name. Other topics are denied. No administrator password or access
+token is invented.
+
+### Administrator role (owner decision)
+
+The owner may give the `admin` login ntfy's administrator role, which grants read
+and write on every topic and the user-management API:
+
+```sh
+scripts/ntfy promote-admin
+scripts/ntfy demote-admin
+```
+
+`promote-admin` changes only that account's role in the existing
+`server.yml` and removes its `ohara-alerts` entry, because ntfy refuses to start
+when an administrator has topic entries. It recreates the container (a few
+seconds of downtime), then verifies health, anonymous denial, the role ntfy
+stored and access to another topic. A failed start or check restores the previous
+file. `demote-admin` does the reverse and restores the single-topic entry. Both
+keep the password, account ID, access tokens, subscriptions, the
+`homepage-reader` account and cached messages, need no root, are no-ops when
+already applied, and save the previous file under `local/ntfy-backups/`.
+
+The alert worker and Seerr keep publishing to `ohara-alerts` with the same
+login. Anonymous access and the read-only Homepage reader are unaffected. With
+the role, a guessed or leaked password exposes every topic and account
+management instead of one topic, so use a password of at least 16 characters
+before promoting; rotate it with the workflow below if it is shorter.
+
+On xdadwal.in the owner promoted the account on 2026-12-01 to create further
+topics. The web app itself and health endpoint remain publicly readable;
 this does not grant access to message data. Message cache retention is 24 hours.
 
 ## HTTPS, Homepage and DNS
