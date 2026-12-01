@@ -333,8 +333,10 @@ Guide: `docs/healthlog.md`; command: `scripts/healthlog`.
 - The first registered account is the administrator. The owner creates it in the
   browser; never register an account, profile or API token for them.
 - Its update check, breached-password check and sign-in location lookup stay off.
-  Do not add a device sync, AI provider, mail, push or single sign-on setting
-  without an owner decision.
+  The only private notification target it may reach is this server's own ntfy
+  (`https://ntfy.DOMAIN`); the owner enters the topic and credentials in its UI.
+  Do not add another private origin, a device sync, AI provider, mail, push relay
+  or single sign-on setting without an owner decision.
 - Keep its state on the internal disk, outside the media pool. Its dumps are on
   the same disk; independent backups are not set up, so do not claim them.
 

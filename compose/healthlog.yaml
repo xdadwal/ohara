@@ -24,6 +24,9 @@ services:
       UPDATE_CHECK_DISABLED: "1"
       PASSWORD_BREACH_CHECK_DISABLED: "1"
       IP_GEO_LOOKUP_DISABLED: "1"
+      # Reminders may go to this server's own ntfy, whose name resolves to a
+      # private address here. One exact origin; nothing else private is allowed.
+      NOTIFICATION_PRIVATE_ORIGINS: https://${HEALTHLOG_NTFY_HOST}
     ports: ["127.0.0.1:3020:3000"]
     volumes:
       - type: bind
