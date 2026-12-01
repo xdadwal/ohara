@@ -204,6 +204,7 @@ def load(root):
         config.KEYS
         | IMMICH_KEYS
         | IMMICH_OAUTH_KEYS
+        | HEALTHLOG_KEYS
         | NTFY_KEYS
         | NTFY_WIDGET_KEYS
         | KUTT_KEYS

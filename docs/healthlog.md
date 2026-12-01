@@ -58,6 +58,9 @@ see upstream's key-rotation guide before touching them.
 
 Add the keys only after this change is on the host: `.env` parsing is strict, so
 an older checkout rejects the unknown names and every Ohara command stops.
+The three names may be present with empty values while the owner fills them in:
+every other command keeps working, and `scripts/healthlog check` names the first
+one still missing.
 
 There is no hostname or storage setting. The hostname is `health.DOMAIN`, the
 storage is `DATA_ROOT/healthlog` and the port is 3020.

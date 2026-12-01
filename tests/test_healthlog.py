@@ -9,6 +9,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/lib'))
 import config
+import credential_fixtures
 import credentials
 import healthlog as h
 
@@ -135,6 +136,29 @@ class HealthLogTests(unittest.TestCase):
                 + ''.join(f'{k}={v}\n' for k, v in FIXTURE.items())
             )
             self.assertFalse(set(config.load(env)) & credentials.HEALTHLOG_KEYS)
+
+    def test_every_env_reader_accepts_the_keys_filled_or_empty(self):
+        # The owner may add the three names first and the values later. Neither
+        # state may stop the main stack or another project from reading .env.
+        for values in (FIXTURE, dict.fromkeys(FIXTURE, '')):
+            with self.subTest(filled=bool(values['HEALTHLOG_DB_PASSWORD'])):
+                with tempfile.TemporaryDirectory() as d:
+                    root = Path(d)
+                    (root / '.env').write_text((ROOT / '.env.example').read_text())
+                    credential_fixtures.write(root)
+                    with (root / '.env').open('a') as stream:
+                        stream.write(''.join(f'{k}={v}\n' for k, v in values.items()))
+                    c = config.load(root / '.env')
+                    homepage, media = credentials.load(root)
+                    exposed = set(c) | set(homepage) | set(media)
+                    self.assertFalse(exposed & credentials.HEALTHLOG_KEYS)
+                    credentials.admin_widget_environment(root, media)
+                    credentials.read_env(root, {'RADARR_API_KEY'})
+                    if values is FIXTURE:
+                        self.assertEqual(h.secrets(root), FIXTURE)
+                    else:
+                        with self.assertRaises(ValueError):
+                            h.secrets(root)
 
     def test_storage_stays_off_the_media_pool_and_symlinks(self):
         with tempfile.TemporaryDirectory() as d:
