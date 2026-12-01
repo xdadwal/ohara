@@ -1,0 +1,81 @@
+# Optional LAN-only family health record. Adapted from the official v1.49.1
+# release docker-compose.yml, never from main. Deliberate differences:
+# - loopback port 3020 and bind-mounted storage under DATA_ROOT/healthlog;
+# - digest-pinned images from versions/healthlog.env;
+# - only the settings Ohara uses (upstream forwards about 130 optional ones);
+# - the three automatic outbound requests are switched off by owner decision;
+# - no db-upgrade service: it only moves a Postgres 16 database written by
+#   HealthLog 1.45 or earlier, and this project starts on Postgres 18.
+# Operate only with scripts/healthlog; see docs/healthlog.md.
+name: ohara-healthlog
+services:
+  app:
+    image: ${HEALTHLOG_IMAGE:?Run scripts/healthlog check}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://healthlog:${HEALTHLOG_DB_PASSWORD}@db:5432/healthlog?schema=public&connection_limit=20&pool_timeout=20
+      ENCRYPTION_KEY: ${HEALTHLOG_ENCRYPTION_KEY}
+      API_TOKEN_HMAC_KEY: ${HEALTHLOG_API_TOKEN_HMAC_KEY}
+      NEXT_PUBLIC_APP_URL: https://${HEALTHLOG_HOST}
+      APP_URL: https://${HEALTHLOG_HOST}
+      # Host Nginx is the single trusted hop; the port is published on loopback only.
+      TRUST_PROXY_HOPS: "1"
+      UPDATE_CHECK_DISABLED: "1"
+      PASSWORD_BREACH_CHECK_DISABLED: "1"
+      IP_GEO_LOOKUP_DISABLED: "1"
+    ports: ["127.0.0.1:3020:3000"]
+    volumes:
+      - type: bind
+        source: ${DATA_ROOT}/healthlog/backups
+        target: /var/lib/healthlog/backups
+        bind: {create_host_path: false}
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # Upstream's supported floor; Node sizes its heap from this limit.
+    mem_limit: 1536m
+    stop_grace_period: 45s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health',{signal:AbortSignal.timeout(4000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10m
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  db:
+    image: ${HEALTHLOG_POSTGRES_IMAGE:?Run scripts/healthlog check}
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=top
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: healthlog
+      POSTGRES_PASSWORD: ${HEALTHLOG_DB_PASSWORD}
+      POSTGRES_DB: healthlog
+    volumes:
+      # Postgres 18 keeps its data one level down, in 18/docker.
+      - type: bind
+        source: ${DATA_ROOT}/healthlog/postgres
+        target: /var/lib/postgresql
+        bind: {create_host_path: false}
+    # The official entrypoint starts as root to drop to postgres, so capabilities stay.
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U healthlog"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    logging: *logging

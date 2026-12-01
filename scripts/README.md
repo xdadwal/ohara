@@ -23,6 +23,7 @@ arguments. The guides in [`docs/`](../docs/README.md) say when to run them.
 | `orcaslicer` | Optional headless slicer behind Bambuddy | [orcaslicer](../docs/orcaslicer.md) |
 | `ntfy`, `ntfy-proxy` | Optional notifications, alert timer and HTTPS route | [ntfy](../docs/ntfy.md), [alerts](../docs/alerts.md) |
 | `maintainerr` | Optional LAN-only media maintenance | [maintainerr](../docs/maintainerr.md) |
+| `healthlog` | Optional LAN-only family health record | [healthlog](../docs/healthlog.md) |
 | `tailscale` | Optional host client for remote SSH | [tailscale](../docs/tailscale.md) |
 
 ## How a command is built
@@ -73,7 +74,7 @@ Modules import each other by bare name (`import config`).
 | Nginx and TLS | `proxy` (main routes, HTTP-01), `dns_tls` and `dns_godaddy` (DNS-01), `nginx_site` (install one site file with rollback), `lan_proxy`, `immich_proxy`, `bambuddy_proxy`, `ntfy_proxy` |
 | Main stack | `media`, `media_profile`, `media_quality`, `navidrome`, `bazarr`, `media_pool`, `homepage_services` (edit the live Homepage `services.yaml`), `credential_migration` |
 | Jellyfin add-ons | `jellyfin_theme`, `jellyfin_enhanced`, `jellyfin_letterboxd` |
-| Optional projects | `adguard`, `immich`, `immich_oauth`, `bambuddy`, `orcaslicer`, `ntfy`, `maintainerr`, `tailscale` |
+| Optional projects | `adguard`, `immich`, `immich_oauth`, `bambuddy`, `orcaslicer`, `ntfy`, `maintainerr`, `healthlog`, `tailscale` |
 | Installed workers | `alerts`, `storage_watchdog`, `dns_godaddy` |
 
 Reuse before writing something new:

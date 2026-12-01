@@ -1586,3 +1586,41 @@ OpenWrt device (192.168.1.105) and asked for the bundled one to be disabled.
   Browsers that already stored the stylesheet or a font keep it for up to a year
   under that versioned URL, which is harmless because the content under a given
   version never changes.
+
+### HealthLog preparation (2026-12-01)
+
+Owner request: add [HealthLog](healthlog.md) for the family's health records.
+Owner decisions the same day: LAN-only, hostname `health.xdadwal.in`, and all
+three automatic outbound requests off. This is a functional addition the owner
+asked for explicitly after the 2026-11-25 feature freeze.
+
+Reviewed the v1.49.1 release (tag commit `69a32fe`): its `docker-compose.yml`,
+`Dockerfile`, entrypoint, `.env.production.example` and reverse-proxy guide.
+`docker buildx imagetools inspect` resolved `ghcr.io/mbombeck/healthlog:v1.49.1`
+(the `1.49.1` tag has the same digest) and `postgres:18.6-alpine`; both indexes
+include linux/amd64. Running `id` in each pulled image confirmed the application
+user 1001:1001 and the PostgreSQL user 70:70. Release signatures were not
+verified: `cosign` is not installed on this host.
+
+- Static: `tests/verify.sh` passes (295 unit tests, CLI and shell checks, ruff);
+  `scripts/healthlog check --static` passes.
+- Disposable: `python3 tests/smoke_healthlog.py` passes on this host with
+  throwaway keys and project volumes. Both containers became healthy in about 25
+  seconds, the API reported 1.49.1, migrations created 193 tables, state survived
+  recreation and the three outbound flags were set. Everything it created was
+  removed. `python3 tests/smoke_lan_proxy.py` passes with the new route: an
+  allowed source gets 200 and the HTTP redirect, a disallowed source gets 403 on
+  HTTP and HTTPS including with forged forwarding headers, and the six public
+  routes and other LAN routes are unchanged.
+- Real host: **nothing is deployed.** No `HEALTHLOG_*` value is in `.env`, no
+  storage exists, no container is running, the installed `ohara-lan.conf` is
+  unchanged (so it now differs from the repository baseline), and no DNS record
+  or Homepage card was added. The pinned images are pulled.
+
+Remaining, in order: the owner adds the three private values; then
+`sudo scripts/healthlog prepare`, `scripts/healthlog check`,
+`scripts/healthlog up`, `scripts/healthlog status`,
+`sudo scripts/lan-proxy --apply`, `scripts/healthlog dns`,
+`scripts/healthlog homepage`; then the owner registers the first account from the
+LAN. Not tested anywhere: the production bind mounts, a real account, an import,
+a device sync, the phone application, and backup restore.

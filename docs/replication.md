@@ -116,6 +116,12 @@ media stack is ready. Preserve its independent private state, use target-specifi
 LAN proxy/DNS settings, and connect existing application keys from private `.env`.
 No deletion/retention rules are seeded by this repository.
 
+For optional HealthLog, follow [healthlog.md](healthlog.md). To move an existing
+instance, stop it, transfer `DATA_ROOT/healthlog` with ownership preserved and the
+three `HEALTHLOG_*` values from the private `.env` unchanged: without the same
+encryption key the database cannot be read. A fresh instance needs new values
+from the owner and a new first account.
+
 For the optional LetterboxdSync plugin (outgoing Letterboxd diary sync, which its
 guide keeps disabled for now), follow
 [jellyfin-letterboxd.md](jellyfin-letterboxd.md) and the reviewed artifact profile.

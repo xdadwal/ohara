@@ -36,6 +36,7 @@ the root [README](../README.md). Commands are listed in
 | 3D printing | [bambuddy](bambuddy.md), [orcaslicer](orcaslicer.md) |
 | Notifications | [ntfy](ntfy.md), [alerts](alerts.md) |
 | Maintenance | [maintainerr](maintainerr.md) |
+| Health | [healthlog](healthlog.md) |
 
 ## Records
 

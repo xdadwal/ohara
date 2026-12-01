@@ -29,6 +29,7 @@ jobs:
           scripts/bambuddy check --static
           scripts/ntfy check --static
           scripts/orcaslicer check --static
+          scripts/healthlog check --static
   containers:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -54,6 +55,18 @@ jobs:
       - name: Prepare Docker and pinned test images
         run: python3 tests/ci_pull_images.py immich
       - run: python3 tests/smoke_immich.py
+
+  healthlog-containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned HealthLog and PostgreSQL images
+        run: python3 tests/ci_pull_images.py healthlog
+      - run: python3 tests/smoke_healthlog.py
 
   bambuddy-containers:
     runs-on: ubuntu-24.04

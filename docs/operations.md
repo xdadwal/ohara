@@ -464,6 +464,15 @@ through Settings, while keeping the internal Docker URL unchanged. Update saved
 server URLs in Jellyfin clients. No private credential values or live DNS/Nginx
 settings are changed by this repository edit.
 
+## Optional HealthLog
+
+Use [healthlog.md](healthlog.md) and `scripts/healthlog --help` for the
+independent family health record: three owner-supplied private values, storage on
+the internal disk, its own PostgreSQL, the LAN-only route, DNS name and Homepage
+link. Main-stack `up` does not start it. The owner registers the first account,
+which becomes the administrator; nothing creates one for them. Its dumps stay on
+the same disk; an independent backup is not set up.
+
 ## Optional Maintainerr
 
 Use [maintainerr.md](maintainerr.md) and `scripts/maintainerr --help` for the

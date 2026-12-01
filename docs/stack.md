@@ -90,6 +90,12 @@ proxy, Homepage card and exact AdGuard rewrite. It has no built-in login.
 Setup creates no cleanup rules or collections; retention/deletion policy is an
 owner choice. See [Maintainerr operations](maintainerr.md).
 
+HealthLog is an optional separate `ohara-healthlog` Compose project for a family
+health record: the application and its own PostgreSQL 18 on a private network,
+with state under `DATA_ROOT/healthlog` on the internal disk. Its backend is
+loopback-only 3020; `health.xdadwal.in` is LAN-only by owner decision and its
+automatic outbound requests are off. See [HealthLog](healthlog.md).
+
 Bambuddy is an optional independent Compose project for the owner's Bambu Lab
 A1 mini. Use `scripts/bambuddy` and [Bambuddy setup](bambuddy.md); printer access
 codes are entered only in the private HTTPS UI. Its server, public HTTPS, Homepage and exact local DNS rewrite are live;

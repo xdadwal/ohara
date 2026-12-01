@@ -12,6 +12,7 @@ ignored/private. The scripts resolve their repository root themselves.
 | Headless slicing | `compose/orcaslicer.yaml` | `versions/orcaslicer.env` | `scripts/orcaslicer` |
 | Printer management | `compose/bambuddy.yaml` | `versions/bambuddy.env` | `scripts/bambuddy` |
 | Media maintenance | `compose/maintainerr.yaml` | `versions/maintainerr.env` | `scripts/maintainerr` |
+| Health record | `compose/healthlog.yaml` | `versions/healthlog.env` | `scripts/healthlog` |
 | Notifications | `compose/ntfy.yaml` | `versions/ntfy.env` | `scripts/ntfy` |
 
 Reusable main-stack overrides live in `compose/overrides/media-pool.yaml` and

@@ -79,6 +79,7 @@ def initial_config(c, password_hash):
                 'bazarr',
                 'immich',
                 'maintainerr',
+                'health',
                 'bambuddy',
                 'ntfy',
             )

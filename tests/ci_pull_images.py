@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / 'scripts/lib'))
 import adguard
 import bambuddy
 import config
+import healthlog
 import immich
 import maintainerr
 import ntfy
@@ -44,6 +45,8 @@ def image_list(target):
         return list(bambuddy.images(ROOT).values())
     if target == 'immich':
         return list(immich.images(ROOT).values())
+    if target == 'healthlog':
+        return list(healthlog.images(ROOT).values())
     from smoke import NGINX
 
     return list(
@@ -61,7 +64,7 @@ def image_list(target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('target', choices=['main', 'immich', 'bambuddy'])
+    parser.add_argument('target', choices=['main', 'immich', 'bambuddy', 'healthlog'])
     args = parser.parse_args()
     images = image_list(args.target)  # Validate public pins before any Docker command.
     retry(['docker', 'info', '--format', '{{.ServerVersion}}'], 30)

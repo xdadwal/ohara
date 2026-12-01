@@ -57,6 +57,7 @@ class AdguardTests(unittest.TestCase):
                 'lidarr.xdadwal.in',
                 'bazarr.xdadwal.in',
                 'maintainerr.xdadwal.in',
+                'health.xdadwal.in',
                 'bambuddy.xdadwal.in',
                 'ntfy.xdadwal.in',
             },

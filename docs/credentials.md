@@ -160,6 +160,16 @@ Optional HOMEPAGE_VAR_IMMICH_API_KEY is an Immich-issued key restricted to
 server.statistics, supplied privately after owner setup. It is forwarded only
 to Homepage for its native statistics widget. See homepage-widgets.md.
 
+## Optional HealthLog
+
+HealthLog reads `HEALTHLOG_DB_PASSWORD`, `HEALTHLOG_ENCRYPTION_KEY` and
+`HEALTHLOG_API_TOKEN_HMAC_KEY` from the same private `.env`. Only its two
+containers receive them, and the main stack does not require them. The required
+forms, why the encryption key needs an off-host copy, and when the keys may be
+added to `.env` are in [HealthLog inputs](healthlog.md#inputs). Nothing is
+generated or rotated; the first application account is created by the owner in
+the browser and is not a `.env` value.
+
 ## Optional Immich Google OAuth
 
 Supply IMMICH_GOOGLE_CLIENT_ID and IMMICH_GOOGLE_CLIENT_SECRET privately in .env

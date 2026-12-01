@@ -8,7 +8,7 @@
 | `tests/test_cli.sh` | Every command answers `--help` from any directory; first-run and argument handling | |
 | `tests/static.sh` | Shell syntax and ShellCheck for the bash and POSIX `sh` scripts | ShellCheck |
 | `tests/smoke.sh` | `smoke_*.py`: real containers from the pinned images, in disposable projects with dummy data | Docker |
-| `python3 tests/smoke_immich.py`, `python3 tests/smoke_bambuddy.py` | The same for those two projects; CI runs them as separate jobs | Docker |
+| `python3 tests/smoke_immich.py`, `python3 tests/smoke_bambuddy.py`, `python3 tests/smoke_healthlog.py` | The same for those three projects; CI runs them as separate jobs | Docker |
 
 Install the pinned tools once with
 `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`;

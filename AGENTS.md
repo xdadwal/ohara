@@ -319,6 +319,25 @@ Guide: `docs/maintainerr.md`; command: `scripts/maintainerr`.
 - Reuse existing private application keys, preserve its state, and create no
   cleanup rules or destructive actions without an owner policy.
 
+### HealthLog
+
+Guide: `docs/healthlog.md`; command: `scripts/healthlog`.
+
+- Optional HealthLog is approved as the separate `compose/healthlog.yaml` project
+  for the family's health records, with its own PostgreSQL 18 and private network.
+  It is LAN-only by owner decision (2026-12-01): never publish it, and keep its
+  backend on loopback and its database without a host port.
+- The owner supplies `HEALTHLOG_DB_PASSWORD`, `HEALTHLOG_ENCRYPTION_KEY` and
+  `HEALTHLOG_API_TOKEN_HMAC_KEY` privately; never generate, rotate or print them.
+  The encryption key needs an owner-held copy off the host.
+- The first registered account is the administrator. The owner creates it in the
+  browser; never register an account, profile or API token for them.
+- Its update check, breached-password check and sign-in location lookup stay off.
+  Do not add a device sync, AI provider, mail, push or single sign-on setting
+  without an owner decision.
+- Keep its state on the internal disk, outside the media pool. Its dumps are on
+  the same disk; independent backups are not set up, so do not claim them.
+
 ### Tailscale
 
 Guide: `docs/tailscale.md`; command: `scripts/tailscale --help`.
