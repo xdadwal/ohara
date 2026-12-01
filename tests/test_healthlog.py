@@ -65,6 +65,9 @@ class HealthLogTests(unittest.TestCase):
             'IP_GEO_LOOKUP_DISABLED',
         ):
             self.assertEqual(app['environment'][flag], '1')
+        self.assertEqual(
+            app['environment']['NOTIFICATION_PRIVATE_ORIGINS'], 'https://ntfy.xdadwal.in'
+        )
         self.assertNotIn('ports', db)
         self.assertNotIn('/var/run/docker.sock', json.dumps(model))
         self.assertEqual(set(model['services']), {'app', 'db'})
@@ -81,6 +84,11 @@ class HealthLogTests(unittest.TestCase):
         broken(lambda m: m['services']['app']['environment'].pop('UPDATE_CHECK_DISABLED'))
         broken(lambda m: m['services']['app']['environment'].update(IP_GEO_LOOKUP_DISABLED=''))
         broken(lambda m: m['services']['app']['environment'].update(OIDC_ISSUER_URL='https://x'))
+        broken(
+            lambda m: m['services']['app']['environment'].update(
+                NOTIFICATION_PRIVATE_ORIGINS='https://ntfy.xdadwal.in,http://192.168.1.1'
+            )
+        )
         broken(lambda m: m['services']['app'].update(image='ghcr.io/mbombeck/healthlog:latest'))
         broken(lambda m: m['services']['app'].update(cap_drop=[]))
         broken(lambda m: m['services']['app'].update(privileged=True))

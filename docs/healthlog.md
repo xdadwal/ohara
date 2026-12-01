@@ -33,6 +33,11 @@ has signed up.
 - the three requests the server makes on its own are switched off by owner
   decision: the update check, the breached-password check and the sign-in
   location lookup;
+- one private notification target is allowed: `https://ntfy.DOMAIN`, this
+  server's own ntfy. From the container that name resolves to the host's LAN
+  address, which HealthLog refuses ("Private network target") unless the exact
+  origin is listed in `NOTIFICATION_PRIVATE_ORIGINS`. Nothing else private is
+  listed;
 - no `db-upgrade` service. It only moves a PostgreSQL 16 database written by
   HealthLog 1.45 or earlier, and this project starts on PostgreSQL 18.
 
@@ -102,6 +107,12 @@ scripts/healthlog homepage
   the live Homepage `services.yaml`, after saving the previous file under
   `local/healthlog-backups/`. The card has no widget and needs no key. Restart
   only Homepage through the normal main-stack lifecycle if it does not appear.
+
+Reminders through this server's ntfy are set up by the owner in HealthLog's
+notification settings: server `https://ntfy.DOMAIN`, a topic the ntfy login may
+publish to, and that login or an access token created in ntfy. The values stay
+in the application, encrypted; none belongs in `.env`. See [ntfy](ntfy.md) for
+the account and its role.
 
 Then the owner registers the first account at `https://health.DOMAIN` from a
 device on the LAN. That account is the administrator; onboarding continues in the

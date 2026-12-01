@@ -1696,3 +1696,19 @@ phone delivery after the restart. The login password is shorter than 16
 characters under the existing owner exception, and the two stored bcrypt hashes
 were shown in an agent session earlier the same day; rotating both passwords is
 recommended and not done.
+
+### HealthLog allowed to notify through the server's ntfy (2026-12-01)
+
+The owner's ntfy target in HealthLog was refused with "Private network target.
+The operator has to list this origin in NOTIFICATION_PRIVATE_ORIGINS". Inside the
+application container `ntfy.xdadwal.in` resolves to 192.168.1.101, a private
+address, and an HTTPS request to its health endpoint returns 200, so the name is
+reachable and only the allowance was missing. `compose/healthlog.yaml` now sets
+`NOTIFICATION_PRIVATE_ORIGINS` to the single origin `https://ntfy.DOMAIN`, and
+the model check refuses any other value.
+
+`tests/verify.sh` passes. On the real host `scripts/healthlog up` recreated the
+application container, which reports healthy with the variable set to
+`https://ntfy.xdadwal.in`; the database container was not recreated. Not
+verified: the owner's test notification from HealthLog and its arrival on the
+phone.

@@ -43,6 +43,11 @@ def hostname(c):
     return 'health.' + c['DOMAIN']
 
 
+def ntfy_hostname(c):
+    """The server's own ntfy, the one private notification target HealthLog may reach."""
+    return c.get('NTFY_HOST', 'ntfy.' + c['DOMAIN'])
+
+
 def storage(c):
     """DATA_ROOT/healthlog, which must be a real path outside the media pool."""
     path = Path(c['DATA_ROOT']) / 'healthlog'
@@ -82,7 +87,11 @@ def secrets(root):
 def compose(c, root, args, *, static=False, capture=False, timeout=60):
     """Run Compose for the project. STATIC leaves the secrets empty: use it for
     commands that only inspect or stop containers."""
-    values = {'DATA_ROOT': c['DATA_ROOT'], 'HEALTHLOG_HOST': hostname(c)}
+    values = {
+        'DATA_ROOT': c['DATA_ROOT'],
+        'HEALTHLOG_HOST': hostname(c),
+        'HEALTHLOG_NTFY_HOST': ntfy_hostname(c),
+    }
     values.update(images(root))
     values.update(dict.fromkeys(credentials.HEALTHLOG_KEYS, '') if static else secrets(root))
     return runtime.project_compose(
@@ -118,6 +127,7 @@ def validate_model(model, c, root, values):
         'API_TOKEN_HMAC_KEY': values['HEALTHLOG_API_TOKEN_HMAC_KEY'],
         'NEXT_PUBLIC_APP_URL': origin,
         'APP_URL': origin,
+        'NOTIFICATION_PRIVATE_ORIGINS': 'https://' + ntfy_hostname(c),
     }
     networks = model.get('networks', {})
     if (
