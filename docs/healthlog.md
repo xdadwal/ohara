@@ -203,7 +203,11 @@ Decisions by the owner of xdadwal.in on 2026-12-01:
   therefore not refused; choose strong ones.
 - Storage is `/ohara/healthlog` on the internal disk, not the USB media pool.
 
-Status is recorded, with dates, in [verification](verification.md).
+Deployed on 2026-12-01: both containers run, the LAN route, the DNS name and
+the Homepage link are in place. The three private values were produced by the
+owner with `openssl rand -hex 32` on the host. The owner's first account,
+sign-in and off-host copy of the encryption key are recorded, with dates, in
+[verification](verification.md).
 
 The host has 7.6 GiB of memory shared with every other service; upstream asks for
 3 GiB for HealthLog alone and caps the application at 1536 MiB.

@@ -53,8 +53,8 @@ LAN device -> ISP router (192.168.1.1)
   `https://adguard.DOMAIN` ([lan-services.md](lan-services.md)). Its login is
   the owner's; the server holds it only as `ADGUARD_PASSWORD` for the Homepage
   widget, which reads that dashboard directly.
-- Seventeen exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
-  `bazarr`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
+- Eighteen exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
+  `bazarr`, `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
   `prowlarr`, `qbittorrent`, `radarr`, `seerr`, `sonarr`, `speed` and `tv` under
   the domain. They serve
   [LAN-only routes](lan-services.md) live in that AdGuard.
@@ -92,7 +92,8 @@ Unchanged by the network move and described in [stack](stack.md),
   public listener, on TCP 80/443, with Certbot certificates. Every application
   backend binds to loopback. SSH is key-only on 22. There is no host firewall.
 - Compose projects: `ohara` (eleven applications), `ohara-immich`,
-  `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`, and the
+  `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`,
+  `ohara-healthlog`, and the
   stopped `ohara-dns`.
 - Media lives on the mergerfs pool at `/ohara/mnt` over an internal directory and
   two USB drives; see
@@ -144,9 +145,9 @@ address outside the ISP router's DHCP range, reserved there.
    - AdGuard, Settings, DNS settings: upstream `127.0.0.1:5335`; fallback the
      owner's chosen plain resolver; allowed clients `192.168.1.0/24`; private
      reverse resolvers off. General settings: query log retention 24 hours.
-   - AdGuard, Filters, DNS rewrites: the seventeen names listed under "DNS path",
+   - AdGuard, Filters, DNS rewrites: the eighteen names listed under "DNS path",
      each answering 192.168.1.101. The server's service scripts add their own
-     name when they run (`scripts/bambuddy`, `scripts/maintainerr`,
+     name when they run (`scripts/bambuddy`, `scripts/maintainerr`, `scripts/healthlog`,
      `scripts/ntfy`), because `DNS_IP` points them at this dashboard.
    - OpenWrt UI, Network, Wireless: the same network name, WPA2 passphrase and
      security mode as the ISP router on both radios, on different channels (11

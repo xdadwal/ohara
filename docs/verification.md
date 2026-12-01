@@ -1624,3 +1624,45 @@ Remaining, in order: the owner adds the three private values; then
 `scripts/healthlog homepage`; then the owner registers the first account from the
 LAN. Not tested anywhere: the production bind mounts, a real account, an import,
 a device sync, the phone application, and backup restore.
+
+### HealthLog deployment (2026-12-01)
+
+Real host, on the `feat/healthlog` checkout. The owner filled the three
+`HEALTHLOG_*` values in `.env` in their own terminal with `openssl rand -hex 32`;
+no value was generated, read or printed by the agent. An agent attempt to generate
+them at the owner's request was refused by the project rule and not retried.
+
+- `sudo scripts/healthlog prepare`: `/ohara/healthlog` (1000:1000),
+  `backups` (1001:1001) and `postgres` (70:70), all mode 0700, on the internal
+  ext4 disk with 178 GiB free.
+- `scripts/healthlog check` then `up` at 22:54 IST: 477 migrations applied to a
+  new database, both containers healthy in about 25 seconds.
+  `scripts/healthlog status` reports 1.49.1. The application listens on
+  `127.0.0.1:3020` only and PostgreSQL publishes no port; both sit on the
+  project's own network. Memory after start: application about 390 MiB of its
+  1536 MiB limit, database about 80 MiB; host available memory 2.6 GiB.
+- `sudo scripts/lan-proxy --apply`: the installed file differed from the
+  baseline only by the HealthLog additions; the previous file is at
+  `/var/backups/ohara/ohara-lan-20261201-225513-m4dpd7cl`; `nginx -t` passed,
+  Nginx reloaded and `cmp` against the baseline is silent.
+- Route, with `curl --resolve`: from 192.168.1.101, `/` redirects to
+  `/auth/login`, `/auth/login`, `/api/health` and `/api/version` return 200 and
+  HTTP redirects to HTTPS; from the host's Tailscale address `/` and
+  `/api/version` return 403 on HTTPS, `/` returns 403 on HTTP, and forged
+  `X-Forwarded-For`/`X-Real-IP` headers still get 403. Homepage, Jellyfin,
+  Immich, ntfy, Bambuddy, Radarr, Maintainerr and Seerr answer as before, and
+  Radarr and Seerr still return 403 from the non-LAN source.
+- `scripts/healthlog dns`: one rewrite added on the owner's resolver at `DNS_IP`;
+  `health.xdadwal.in` answers 192.168.1.101 over UDP and TCP and an existing
+  record is unchanged.
+- `scripts/healthlog homepage`: a plain HealthLog link was appended to the
+  Utility group of the live `services.yaml` (previous copy under
+  `local/healthlog-backups/20261201-225533-homepage`); the Homepage container
+  reads the new file and logs no error. The rendered dashboard was not opened.
+- The main stack still reports all eleven services reachable.
+
+Not done or not verified: the owner's first account and sign-in, an off-host copy
+of `HEALTHLOG_ENCRYPTION_KEY`, a real LAN device and an Internet client, any
+import, device sync or the phone application, the first nightly dump, and a
+restore. Independent backups are not set up. HealthLog is not in the alert
+worker's checks.
