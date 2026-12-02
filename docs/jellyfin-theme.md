@@ -1,9 +1,17 @@
 # Abyss for Jellyfin
 
 The operator selected [Abyss](https://github.com/AumGupta/abyss-jellyfin) for the
-official Jellyfin container. Ohara vendors release **v1.2.3**, commit
-`97f872d6e940be224d7a84cbc8a736f42fdd2edd`, under `configs/jellyfin/abyss/` with
-its MIT license and SHA-256 asset manifest. The implementation follows upstream's
+official Jellyfin container. Ohara vendors upstream commit
+`2f809171ed7f3a34b5e78297608b5f2b63dd3f0f` (the `main` branch on 2026-12-02, 20
+commits after release v1.2.3, with Jellyfin 12 layout fixes and a Spotlight
+backdrop; upstream has no newer release) under `configs/jellyfin/abyss/` with
+its MIT license and SHA-256 asset manifest.
+
+To update: download `abyss.css`, `LICENSE`, `styles/abyss-je.css` and
+`scripts/spotlight/spotlight.{html,css}` and `spotlight-loader.js` at the chosen
+commit into `configs/jellyfin/abyss/`, review the diff (especially new script
+and any new network origins), record the commit and new hashes in
+`upstream.json`, then run `scripts/jellyfin-theme install` on the host. The implementation follows upstream's
 manual CSS, Dark-theme and Spotlight instructions, adapted to persistent Compose
 mounts. It does not run the upstream interactive/root installer or modify the image.
 

@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/AumGupta/abyss-jellyfin",
-  "version": "v1.2.3",
-  "commit": "97f872d6e940be224d7a84cbc8a736f42fdd2edd",
+  "version": "main@2f80917 (after v1.2.3)",
+  "commit": "2f809171ed7f3a34b5e78297608b5f2b63dd3f0f",
   "sha256": {
-    "abyss.css": "5c7a7d1698dc55af753ef85401a322c79c4f8df18bf10679475bc0d111f3b90b",
-    "spotlight.html": "350a8de3b9e9224796f7b9cbc4976e7cbeed53db0eb919862a8ea212c0adde84",
+    "abyss.css": "8d611a381caf8a7544977eaeccff7cd9c23c0c9dd9834a345bc628c95a41f1dc",
+    "spotlight.html": "63431dcadf017e254022f6f87e6dcb32129b06d402bde2052e218a40a82f5449",
     "spotlight.css": "f1f7da09ca1cece062221115d15e7002dea7148a65ddf72ab3c5e95aeb4faded",
-    "spotlight-loader.js": "f7766b9749f89b9589d799348cc2792bc52823142ccd0c6518937124299db80e",
+    "spotlight-loader.js": "827497adef3f82e3b71e3dd0fde7fbdb17761bcdf7244565bbc903f2f5ec1b6e",
     "LICENSE": "cb40fd5a6eb4d181e9fb9a1166dc1414c8231aeaaaf5a6a266a61ee52fdc4040",
     "abyss-je.css": "31948176f34b7db01ddc365c2adaa758e231592800c28c1afbbcf6aa5023b35f"
   }
