@@ -11,9 +11,12 @@ To update: download `abyss.css`, `LICENSE`, `styles/abyss-je.css` and
 `scripts/spotlight/spotlight.{html,css}` and `spotlight-loader.js` at the chosen
 commit into `configs/jellyfin/abyss/`, review the diff (especially new script
 and any new network origins), record the commit and new hashes in
-`upstream.json`, then run `scripts/jellyfin-theme install` on the host. The implementation follows upstream's
-manual CSS, Dark-theme and Spotlight instructions, adapted to persistent Compose
-mounts. It does not run the upstream interactive/root installer or modify the image.
+`upstream.json`, then run `scripts/jellyfin-theme install` on the host. Install
+recreates the Jellyfin container, so check first that nothing is playing.
+
+The implementation follows upstream's manual CSS, Dark-theme and Spotlight
+instructions, adapted to persistent Compose mounts. It does not run the upstream
+interactive/root installer or modify the image.
 
 ## Install
 
