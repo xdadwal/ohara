@@ -260,6 +260,94 @@ class AccountRotationTests(unittest.TestCase):
         finally:
             db.close()
 
+    def test_role_change_touches_only_the_login_account(self):
+        server = {
+            'auth-default-access': 'deny-all',
+            'enable-signup': False,
+            'auth-users': ['admin:$2b$12$fixturehash:user', 'homepage-reader:$2b$12$other:user'],
+            'auth-access': ['admin:ohara-alerts:rw', 'homepage-reader:ohara-alerts:ro'],
+            'auth-tokens': ['admin:tk_fixture:label'],
+        }
+        promoted = ntfy.with_role(server, 'admin')
+        self.assertEqual(
+            promoted['auth-users'],
+            ['admin:$2b$12$fixturehash:admin', 'homepage-reader:$2b$12$other:user'],
+        )
+        # ntfy refuses to start when an administrator still has topic entries.
+        self.assertEqual(promoted['auth-access'], ['homepage-reader:ohara-alerts:ro'])
+        self.assertEqual(
+            {k: v for k, v in promoted.items() if k not in ('auth-users', 'auth-access')},
+            {k: v for k, v in server.items() if k not in ('auth-users', 'auth-access')},
+        )
+        self.assertEqual(ntfy.with_role(promoted, 'admin'), promoted)
+        demoted = ntfy.with_role(promoted, 'user')
+        self.assertEqual(demoted['auth-users'], server['auth-users'])
+        self.assertEqual(sorted(demoted['auth-access']), sorted(server['auth-access']))
+        self.assertEqual(ntfy.with_role(server, 'user'), server)
+        self.assertEqual(server['auth-users'][0], 'admin:$2b$12$fixturehash:user')
+        for bad in (
+            dict(server, **{'auth-users': ['homepage-reader:$2b$12$other:user']}),
+            dict(server, **{'auth-users': server['auth-users'] + ['admin:$2b$12$dup:user']}),
+        ):
+            with self.assertRaises(ValueError):
+                ntfy.with_role(bad, 'admin')
+        with self.assertRaises(ValueError):
+            ntfy.with_role(server, 'owner')
+
+    def test_role_change_restores_previous_settings_when_verification_fails(self):
+        for outcome in ('applied', 'refused'):
+            with self.subTest(outcome), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                base = root / 'ntfy'
+                (base / 'config').mkdir(parents=True)
+                server = base / 'config/server.yml'
+                original = {
+                    'auth-default-access': 'deny-all',
+                    'enable-signup': False,
+                    'auth-users': ['admin:$2b$12$fixturehash:user'],
+                    'auth-access': ['admin:ohara-alerts:rw'],
+                }
+                server.write_text(json.dumps(original, indent=2) + '\n')
+                server.chmod(0o600)
+                starts = []
+                # "refused" models ntfy ignoring the new role after the restart.
+                role = lambda c: (  # noqa: E731
+                    json.loads(server.read_text())['auth-users'][0].rsplit(':', 1)[1]
+                    if outcome == 'applied'
+                    else 'user'
+                )
+
+                def request(path, root=None, data=None, headers=None):
+                    return (200 if role(None) == 'admin' else 403), b''
+
+                with (
+                    patch.object(ntfy, 'storage'),
+                    patch.object(
+                        ntfy, 'settings', return_value=('ntfy.xdadwal.in', base, Path('/'), 'none')
+                    ),
+                    patch.object(ntfy, 'compose', side_effect=lambda *a, **k: starts.append(a[2])),
+                    patch.object(ntfy, 'status'),
+                    patch.object(ntfy, 'account_role', side_effect=role),
+                    patch.object(ntfy, 'request', side_effect=request),
+                ):
+                    if outcome == 'applied':
+                        ntfy.set_role({}, root, 'admin')
+                        after = json.loads(server.read_text())
+                        self.assertEqual(after['auth-users'], ['admin:$2b$12$fixturehash:admin'])
+                        self.assertEqual(after['auth-access'], [])
+                        self.assertEqual(len(starts), 1)
+                        ntfy.set_role({}, root, 'admin')
+                        self.assertEqual(len(starts), 1)
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            ntfy.set_role({}, root, 'admin')
+                        self.assertEqual(json.loads(server.read_text()), original)
+                        self.assertEqual(len(starts), 2)
+                self.assertEqual(server.stat().st_mode & 0o777, 0o600)
+                saved = list((root / 'local/ntfy-backups').iterdir())
+                self.assertEqual(len(saved), 1)
+                self.assertEqual(json.loads((saved[0] / 'server.yml').read_text()), original)
+
     def test_short_password_requires_explicit_exception_and_remains_nonempty(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

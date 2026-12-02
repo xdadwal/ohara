@@ -27,6 +27,8 @@ def main():
             'dns',
             'install-alerts',
             'rotate-account',
+            'promote-admin',
+            'demote-admin',
             'seerr',
             'widget',
         ],
@@ -46,6 +48,8 @@ def main():
         ntfy.compose(c, ROOT, ['stop'])
     elif a.command == 'rotate-account':
         ntfy.rotate_account(c, ROOT)
+    elif a.command in ('promote-admin', 'demote-admin'):
+        ntfy.set_role(c, ROOT, 'admin' if a.command == 'promote-admin' else 'user')
     elif a.command in ('install-alerts', 'seerr'):
         import alerts
 

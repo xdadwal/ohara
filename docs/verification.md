@@ -1667,6 +1667,36 @@ import, device sync or the phone application, the first nightly dump, and a
 restore. Independent backups are not set up. HealthLog is not in the alert
 worker's checks.
 
+### ntfy login promoted to administrator (2026-12-01)
+
+Owner decision: the `admin` ntfy login could not create topics because it was a
+regular user scoped to `ohara-alerts`; the owner asked for the administrator
+role. Added `scripts/ntfy promote-admin` and `demote-admin`.
+
+- Disposable, pinned ntfy v2.38.1 with throwaway accounts: a regular `admin` is
+  refused on another topic (403); an administrator entry that keeps its topic
+  entry stops ntfy at startup ("only regular users can have ACL entries");
+  without the entry the account has the admin role, reaches another topic and the
+  user API, and a token issued before the change still works; the reader stays
+  read-only and anonymous access stays denied; demotion restores the single-topic
+  scope. The container and its files were removed.
+- Static: `tests/verify.sh` passes, with unit tests for the rewrite and for
+  restoring the previous settings when verification fails.
+- Real host at 23:23 IST: `scripts/ntfy promote-admin` recreated the container,
+  healthy within seconds. `ntfy user list` shows `admin` with the admin role and
+  all topics, `homepage-reader` read-only on `ohara-alerts`, and no anonymous
+  access. Anonymous reads of `ohara-alerts` and of a new topic return 403, an
+  anonymous publish returns 403 and the anonymous user API returns 401. The
+  existing access token is still listed. `scripts/ntfy status` passes, the HTTPS
+  health endpoint returns 200 and the alert timer is active. Previous settings:
+  `local/ntfy-backups/20261201-232335-role`.
+
+Not verified: creating a topic in the web or phone application as the owner, and
+phone delivery after the restart. The login password is shorter than 16
+characters under the existing owner exception, and the two stored bcrypt hashes
+were shown in an agent session earlier the same day; rotating both passwords is
+recommended and not done.
+
 ### HealthLog allowed to notify through the server's ntfy (2026-12-01)
 
 The owner's ntfy target in HealthLog was refused with "Private network target.
