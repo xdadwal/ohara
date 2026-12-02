@@ -21,6 +21,7 @@ its own.
 | `bambuddy.yaml` | `ohara-bambuddy` | Bambuddy | Runs without the slicer |
 | `orcaslicer.yaml` | `ohara-orcaslicer` | OrcaSlicer | Optional add-on on Bambuddy's network |
 | `maintainerr.yaml` | `ohara-maintainerr` | Maintainerr | Optional add-on on the main stack's network |
+| `healthlog.yaml` | `ohara-healthlog` | HealthLog, PostgreSQL | The application needs its database; its network is private |
 
 `stack.yaml` is the main project (`ohara`, eleven applications): it only names the
 project and includes the four files under `stack/`. `scripts/up` starts them

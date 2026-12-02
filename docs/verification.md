@@ -1586,3 +1586,99 @@ OpenWrt device (192.168.1.105) and asked for the bundled one to be disabled.
   Browsers that already stored the stylesheet or a font keep it for up to a year
   under that versioned URL, which is harmless because the content under a given
   version never changes.
+
+### HealthLog preparation (2026-12-01)
+
+Owner request: add [HealthLog](healthlog.md) for the family's health records.
+Owner decisions the same day: LAN-only, hostname `health.xdadwal.in`, and all
+three automatic outbound requests off. This is a functional addition the owner
+asked for explicitly after the 2026-11-25 feature freeze.
+
+Reviewed the v1.49.1 release (tag commit `69a32fe`): its `docker-compose.yml`,
+`Dockerfile`, entrypoint, `.env.production.example` and reverse-proxy guide.
+`docker buildx imagetools inspect` resolved `ghcr.io/mbombeck/healthlog:v1.49.1`
+(the `1.49.1` tag has the same digest) and `postgres:18.6-alpine`; both indexes
+include linux/amd64. Running `id` in each pulled image confirmed the application
+user 1001:1001 and the PostgreSQL user 70:70. Release signatures were not
+verified: `cosign` is not installed on this host.
+
+- Static: `tests/verify.sh` passes (295 unit tests, CLI and shell checks, ruff);
+  `scripts/healthlog check --static` passes.
+- Disposable: `python3 tests/smoke_healthlog.py` passes on this host with
+  throwaway keys and project volumes. Both containers became healthy in about 25
+  seconds, the API reported 1.49.1, migrations created 193 tables, state survived
+  recreation and the three outbound flags were set. Everything it created was
+  removed. `python3 tests/smoke_lan_proxy.py` passes with the new route: an
+  allowed source gets 200 and the HTTP redirect, a disallowed source gets 403 on
+  HTTP and HTTPS including with forged forwarding headers, and the six public
+  routes and other LAN routes are unchanged.
+- Real host: **nothing is deployed.** No `HEALTHLOG_*` value is in `.env`, no
+  storage exists, no container is running, the installed `ohara-lan.conf` is
+  unchanged (so it now differs from the repository baseline), and no DNS record
+  or Homepage card was added. The pinned images are pulled.
+
+Remaining, in order: the owner adds the three private values; then
+`sudo scripts/healthlog prepare`, `scripts/healthlog check`,
+`scripts/healthlog up`, `scripts/healthlog status`,
+`sudo scripts/lan-proxy --apply`, `scripts/healthlog dns`,
+`scripts/healthlog homepage`; then the owner registers the first account from the
+LAN. Not tested anywhere: the production bind mounts, a real account, an import,
+a device sync, the phone application, and backup restore.
+
+### HealthLog deployment (2026-12-01)
+
+Real host, on the `feat/healthlog` checkout. The owner filled the three
+`HEALTHLOG_*` values in `.env` in their own terminal with `openssl rand -hex 32`;
+no value was generated, read or printed by the agent. An agent attempt to generate
+them at the owner's request was refused by the project rule and not retried.
+
+- `sudo scripts/healthlog prepare`: `/ohara/healthlog` (1000:1000),
+  `backups` (1001:1001) and `postgres` (70:70), all mode 0700, on the internal
+  ext4 disk with 178 GiB free.
+- `scripts/healthlog check` then `up` at 22:54 IST: 477 migrations applied to a
+  new database, both containers healthy in about 25 seconds.
+  `scripts/healthlog status` reports 1.49.1. The application listens on
+  `127.0.0.1:3020` only and PostgreSQL publishes no port; both sit on the
+  project's own network. Memory after start: application about 390 MiB of its
+  1536 MiB limit, database about 80 MiB; host available memory 2.6 GiB.
+- `sudo scripts/lan-proxy --apply`: the installed file differed from the
+  baseline only by the HealthLog additions; the previous file is at
+  `/var/backups/ohara/ohara-lan-20261201-225513-m4dpd7cl`; `nginx -t` passed,
+  Nginx reloaded and `cmp` against the baseline is silent.
+- Route, with `curl --resolve`: from 192.168.1.101, `/` redirects to
+  `/auth/login`, `/auth/login`, `/api/health` and `/api/version` return 200 and
+  HTTP redirects to HTTPS; from the host's Tailscale address `/` and
+  `/api/version` return 403 on HTTPS, `/` returns 403 on HTTP, and forged
+  `X-Forwarded-For`/`X-Real-IP` headers still get 403. Homepage, Jellyfin,
+  Immich, ntfy, Bambuddy, Radarr, Maintainerr and Seerr answer as before, and
+  Radarr and Seerr still return 403 from the non-LAN source.
+- `scripts/healthlog dns`: one rewrite added on the owner's resolver at `DNS_IP`;
+  `health.xdadwal.in` answers 192.168.1.101 over UDP and TCP and an existing
+  record is unchanged.
+- `scripts/healthlog homepage`: a plain HealthLog link was appended to the
+  Utility group of the live `services.yaml` (previous copy under
+  `local/healthlog-backups/20261201-225533-homepage`); the Homepage container
+  reads the new file and logs no error. The rendered dashboard was not opened.
+- The main stack still reports all eleven services reachable.
+
+Not done or not verified: the owner's first account and sign-in, an off-host copy
+of `HEALTHLOG_ENCRYPTION_KEY`, a real LAN device and an Internet client, any
+import, device sync or the phone application, the first nightly dump, and a
+restore. Independent backups are not set up. HealthLog is not in the alert
+worker's checks.
+
+### HealthLog allowed to notify through the server's ntfy (2026-12-01)
+
+The owner's ntfy target in HealthLog was refused with "Private network target.
+The operator has to list this origin in NOTIFICATION_PRIVATE_ORIGINS". Inside the
+application container `ntfy.xdadwal.in` resolves to 192.168.1.101, a private
+address, and an HTTPS request to its health endpoint returns 200, so the name is
+reachable and only the allowance was missing. `compose/healthlog.yaml` now sets
+`NOTIFICATION_PRIVATE_ORIGINS` to the single origin `https://ntfy.DOMAIN`, and
+the model check refuses any other value.
+
+`tests/verify.sh` passes. On the real host `scripts/healthlog up` recreated the
+application container, which reports healthy with the variable set to
+`https://ntfy.xdadwal.in`; the database container was not recreated. Not
+verified: the owner's test notification from HealthLog and its arrival on the
+phone.

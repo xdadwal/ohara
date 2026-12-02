@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Operate optional LAN-only HealthLog without creating accounts or keys."""
+
+import argparse
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/lib'))
+import cli
+import config
+import healthlog
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        'command', choices=['check', 'prepare', 'up', 'stop', 'status', 'homepage', 'dns']
+    )
+    p.add_argument(
+        '--static',
+        action='store_true',
+        help='check Compose without private secrets or prepared storage',
+    )
+    a = p.parse_args()
+    if a.static and a.command != 'check':
+        p.error('--static is only for check')
+    c = config.load(ROOT / '.env')
+    if a.command == 'check':
+        healthlog.check(c, ROOT, static=a.static)
+    else:
+        getattr(healthlog, a.command)(c, ROOT)
+
+
+if __name__ == '__main__':
+    cli.run(main, 'Ohara HealthLog')

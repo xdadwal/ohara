@@ -36,7 +36,7 @@ class DockerPreparationTests(unittest.TestCase):
         self.assertEqual(run.call_count, 3)
 
     def test_only_digest_pinned_public_images_are_selected(self):
-        for target in ('main', 'immich'):
+        for target in ('main', 'immich', 'healthlog'):
             images = ci.image_list(target)
             self.assertTrue(images)
             self.assertEqual(len(images), len(set(images)))

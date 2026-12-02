@@ -82,7 +82,7 @@ dashboard. Review these privacy/provider choices there if desired.
 
 Initial DNS rewrites cover DOMAIN, HOMEPAGE_HOST, REQUESTS_HOST, SPEED_HOST,
 JELLYFIN_HOST and NAVIDROME_HOST, plus adguard, radarr, sonarr, prowlarr, qbittorrent,
-lidarr, bazarr, immich, maintainerr, bambuddy and ntfy subdomains of DOMAIN, all
+lidarr, bazarr, immich, maintainerr, health, bambuddy and ntfy subdomains of DOMAIN, all
 pointing to ADGUARD_BIND_IP. They do not
 import the host's loopback entries, retired Pi-hole/files names, or a wildcard. On this
 host those are xdadwal.in, ohara.xdadwal.in, seerr.xdadwal.in, speed.xdadwal.in,

@@ -143,6 +143,7 @@ def main():
                     'lidarr',
                     'bazarr',
                     'maintainerr',
+                    'health',
                     'bambuddy',
                 ):
                     assert query(service + '.' + c['DOMAIN']) == c['ADGUARD_BIND_IP'], (
