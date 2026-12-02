@@ -1712,3 +1712,53 @@ application container, which reports healthy with the variable set to
 `https://ntfy.xdadwal.in`; the database container was not recreated. Not
 verified: the owner's test notification from HealthLog and its arrival on the
 phone.
+
+### HealthLog server-wide AI key allowed to call Z.ai (2026-12-02)
+
+The owner's server-wide AI settings (Admin, AI settings) were refused with "Some
+of the entries were not accepted, so nothing was changed". The container log gave
+the reason five times between 11:02 and 11:06 UTC: "Base URL host 'api.z.ai' not
+in allowlist. Set ADMIN_AI_BASE_URL_ALLOWLIST if you need a custom provider".
+The pinned application accepts only six built-in provider hosts and the Compose
+file passed no addition. The optional `HEALTHLOG_AI_HOSTS` setting now supplies
+that variable; see [healthlog](healthlog.md#server-wide-ai-key).
+
+`tests/verify.sh` passes. On the real host the line `HEALTHLOG_AI_HOSTS=api.z.ai`
+was appended to the private `.env` (mode 0600 kept). The resolved main-stack
+model has the same SHA-256 before and after. `scripts/healthlog check` passes and
+`scripts/healthlog up` recreated the application container, which reports
+healthy on 1.49.1 with `ADMIN_AI_BASE_URL_ALLOWLIST=api.z.ai` and the ntfy origin
+unchanged; the database container was not recreated. From inside the container
+`https://api.z.ai/` answers over HTTPS. Not verified: the owner saving the key,
+model and base URL in the application, and an AI response from the provider.
+`tests/smoke_healthlog.py` was not rerun.
+
+### HealthLog AI turned off; Z.ai allowance withdrawn (2026-12-02)
+
+After the allowance above, the owner saved the server-wide key and found two
+limits of HealthLog 1.49.1, read from the source in the pinned image:
+
+- A managed profile set to "The server's AI key" needs its own AI consent, and
+  the web application records that consent only for the signed-in account. The
+  consent routes refuse a request made while acting on a profile.
+- Coach chat belongs to the signed-in account. The pages offered inside a managed
+  profile's record include neither Insights nor Coach.
+
+The server key itself worked once the model name was corrected: the log shows
+`ai.chain.served` for provider `admin-openai` at 11:30 UTC, after earlier
+`model_not_found` refusals from the provider.
+
+The owner then turned AI off in the application. The database shows no server
+key, the assistant switch off and the API switch off; one personal AI consent
+receipt of the owner's account remains, with nothing to act on. To match that,
+the line `HEALTHLOG_AI_HOSTS=api.z.ai` was removed from the private `.env`
+(mode 0600 kept), `scripts/healthlog check` passes and `scripts/healthlog up`
+recreated the application container, which reports healthy on 1.49.1 with an
+empty `ADMIN_AI_BASE_URL_ALLOWLIST` and the ntfy origin unchanged. The database
+container was not recreated. The optional setting stays in the repository for a
+later owner decision.
+
+Not built, by owner decision the same day: logging a dose from an NFC tag or QR
+code, and Alexa reminders. HealthLog has neither. Its per-medication API token
+is issued only for a medication of a signed-in account, and the four medications
+on this host belong to managed profiles.

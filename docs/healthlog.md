@@ -38,6 +38,9 @@ has signed up.
   address, which HealthLog refuses ("Private network target") unless the exact
   origin is listed in `NOTIFICATION_PRIVATE_ORIGINS`. Nothing else private is
   listed;
+- the server-wide AI key accepts only the application's built-in provider hosts
+  unless the owner lists more in `HEALTHLOG_AI_HOSTS`; see
+  "Server-wide AI key" below;
 - no `db-upgrade` service. It only moves a PostgreSQL 16 database written by
   HealthLog 1.45 or earlier, and this project starts on PostgreSQL 18.
 
@@ -69,6 +72,56 @@ one still missing.
 
 There is no hostname or storage setting. The hostname is `health.DOMAIN`, the
 storage is `DATA_ROOT/healthlog` and the port is 3020.
+
+One optional setting, `HEALTHLOG_AI_HOSTS`, is not a secret; see the next section.
+
+## Server-wide AI key
+
+HealthLog has two places for an AI provider. Each account can save its own under
+Settings, AI; that needs nothing from Ohara. The administrator can also save one
+server-wide key under Admin, AI settings, which the provider chain lists as
+`admin-openai`.
+
+The server-wide base URL must be `https://` and its hostname must be on a list
+built into the application: `api.openai.com`, `api.anthropic.com`,
+`generativelanguage.googleapis.com`, `api.mistral.ai`, `api.groq.com` and
+`openrouter.ai` in 1.49.1. Any other host is refused. The page then shows only
+"Some of the entries were not accepted, so nothing was changed"; the reason is in
+the container log:
+
+```sh
+docker logs --since 1h ohara-healthlog-app-1 2>&1 | grep -F 'not in allowlist'
+```
+
+To allow another provider, the owner adds its exact hostname to the private
+`.env` and recreates the application container:
+
+```sh
+# .env, one line, hostnames only, separated by commas
+HEALTHLOG_AI_HOSTS=api.example.com
+```
+
+```sh
+scripts/healthlog check
+scripts/healthlog up
+docker exec ohara-healthlog-app-1 printenv ADMIN_AI_BASE_URL_ALLOWLIST
+```
+
+`scripts/healthlog` passes the value to the container as
+`ADMIN_AI_BASE_URL_ALLOWLIST`. It adds to the built-in list and does not replace
+it. The setting takes lowercase DNS hostnames only: no scheme, port, path, IP
+address or wildcard. Leave it out and the variable is empty, which is the same as
+not setting it. `up` restarts only the application; sign-ins survive, and the page
+is unavailable for about a minute.
+
+Then the owner saves the key, model and base URL under Admin, AI settings. The
+key is stored encrypted in the database and never belongs in `.env`.
+
+Listing a host is an owner decision, not a default: AI features send health data
+from every account that uses the server-wide key to that provider. To withdraw
+it, clear the key in Admin, AI settings, remove the line from `.env` and run
+`scripts/healthlog up`. A base URL already saved for a host that is no longer
+listed stays stored until it is changed in the application.
 
 ## Setup
 
@@ -213,6 +266,11 @@ Decisions by the owner of xdadwal.in on 2026-12-01:
 - All three automatic outbound requests are off. Known-breached passwords are
   therefore not refused; choose strong ones.
 - Storage is `/ohara/healthlog` on the internal disk, not the USB media pool.
+
+AI is off on this host by owner decision (2026-12-02). The owner tried Z.ai as
+the provider for the server-wide key that day, then cleared the key and switched
+the assistant off in Admin, AI settings. `HEALTHLOG_AI_HOSTS` is not set, so no
+extra host is allowed. The reasons are in [verification](verification.md).
 
 Deployed on 2026-12-01: both containers run, the LAN route, the DNS name and
 the Homepage link are in place. The three private values were produced by the

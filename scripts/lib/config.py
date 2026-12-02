@@ -17,6 +17,8 @@ KUTT_KEYS = {
 }
 NTFY_KEYS = {'NTFY_HOST', 'NTFY_ROOT', 'NTFY_MOUNT', 'NTFY_IOS_RELAY', 'NTFY_ALLOW_SHORT_PASSWORD'}
 DNS_KEYS = {'ADGUARD_BIND_IP', 'ADGUARD_NETWORK', 'DNS_IP', 'SEERR_LAN_ONLY'}
+# Extra hostnames HealthLog's server-wide AI key may call; see docs/healthlog.md.
+HEALTHLOG_KEYS = {'HEALTHLOG_AI_HOSTS'}
 IMMICH_KEYS = {
     'IMMICH_LIBRARY_ROOT',
     'IMMICH_DATABASE_ROOT',
@@ -27,6 +29,7 @@ IMMICH_KEYS = {
 KEYS = (
     DNS_KEYS
     | IMMICH_KEYS
+    | HEALTHLOG_KEYS
     | BAMBUDDY_KEYS
     | NTFY_KEYS
     | KUTT_KEYS
@@ -110,6 +113,7 @@ def load(path):
         KEYS,
         DNS_KEYS
         | IMMICH_KEYS
+        | HEALTHLOG_KEYS
         | BAMBUDDY_KEYS
         | NTFY_KEYS
         | KUTT_KEYS
@@ -143,6 +147,9 @@ def load(path):
             raise ValueError('DNS_IP must be the private LAN address of another device')
     if values.get('NTFY_ALLOW_SHORT_PASSWORD', 'false') not in {'true', 'false'}:
         raise ValueError('NTFY_ALLOW_SHORT_PASSWORD must be true or false')
+    ai_hosts = values['HEALTHLOG_AI_HOSTS'].split(',') if 'HEALTHLOG_AI_HOSTS' in values else []
+    if len(set(ai_hosts)) != len(ai_hosts) or not all(HOST.fullmatch(name) for name in ai_hosts):
+        raise ValueError('HEALTHLOG_AI_HOSTS: list distinct DNS hostnames separated by commas')
     values.pop('FILES_ROOT', None)
     values.pop('FILES_HOST', None)
     values.pop('LAN_IP', None)  # Retired DNS-only input; never used.

@@ -166,9 +166,10 @@ HealthLog reads `HEALTHLOG_DB_PASSWORD`, `HEALTHLOG_ENCRYPTION_KEY` and
 `HEALTHLOG_API_TOKEN_HMAC_KEY` from the same private `.env`. Only its two
 containers receive them, and the main stack does not require them. The required
 forms, why the encryption key needs an off-host copy, and when the keys may be
-added to `.env` are in [HealthLog inputs](healthlog.md#inputs). Nothing is
-generated or rotated; the first application account is created by the owner in
-the browser and is not a `.env` value.
+added to `.env` are in [HealthLog inputs](healthlog.md#inputs). The optional
+`HEALTHLOG_AI_HOSTS` in the same file is a list of hostnames, not a secret.
+Nothing is generated or rotated; the first application account is created by the
+owner in the browser and is not a `.env` value.
 
 ## Optional Immich Google OAuth
 

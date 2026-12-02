@@ -27,6 +27,9 @@ services:
       # Reminders may go to this server's own ntfy, whose name resolves to a
       # private address here. One exact origin; nothing else private is allowed.
       NOTIFICATION_PRIVATE_ORIGINS: https://${HEALTHLOG_NTFY_HOST}
+      # Hostnames the server-wide AI key may call besides the application's
+      # built-in providers. Empty unless the owner sets HEALTHLOG_AI_HOSTS.
+      ADMIN_AI_BASE_URL_ALLOWLIST: ${HEALTHLOG_AI_HOSTS}
     ports: ["127.0.0.1:3020:3000"]
     volumes:
       - type: bind
