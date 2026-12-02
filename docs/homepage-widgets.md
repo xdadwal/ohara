@@ -119,6 +119,33 @@ Verify login, native widget values and filesystem capacity. Allow browser
 geolocation or configure coordinates and verify weather. Local container tests
 do not verify browser permission prompts, visual layout or host-wide telemetry.
 
+## Card icons
+
+The browser loads each card icon from a public icon set; Homepage serves none of
+them itself. The form of the name picks the set:
+
+| `icon:` value | Loaded from |
+|---|---|
+| `name.png` | `cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/name.png` |
+| `sh-name.png` | `cdn.jsdelivr.net/gh/selfhst/icons@main/png/name.png` |
+| `mdi-name` | Material Design Icons, bundled with Homepage |
+
+The seed uses `name.png` except for Immich, which uses `sh-immich.png`: the
+dashboard-icons project deleted `immich.png` on 2026-11-30 when it removed icons
+that selfh.st also publishes, and may delete more. A card whose icon shows as a
+broken image is the symptom. Check the name against both sets:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/NAME.png
+curl -s -o /dev/null -w '%{http_code}\n' https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/NAME.png
+```
+
+If only the second answers 200, change that card's `icon:` to `sh-NAME.png` in
+`configs/homepage/services.yaml` and, on an existing dashboard, in
+`DATA_ROOT/homepage/services.yaml` after saving a copy under `local/`. Change
+that one line; do not replace the file. Homepage reads the file again on the next
+page load, so no restart is needed. To go back, restore the line.
+
 ## MySpeed and bandwidth direction
 
 MySpeed runs tests from its host using Ookla, LibreSpeed or Cloudflare clients.
