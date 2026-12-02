@@ -1800,3 +1800,23 @@ tests on the host; CI ran them for each pull request.
 Rollback for the theme: `git revert -m 1 19c0d63` undoes the merge of #80 and
 returns the v1.2.3 files; then run `scripts/jellyfin-theme install` with nothing
 playing.
+
+### Homepage Immich icon moved to the selfh.st set (2026-12-02)
+
+Owner report: the Immich icon on Homepage shows as a broken image. The card used
+`immich.png`, which Homepage loads from the dashboard-icons project. That file
+now answers 404; upstream commit `d1b29cd` of 2026-11-30, "Remove native assets
+duplicated in selfh.st", deleted it. The other thirteen `.png` icons in the seed
+still answer 200 from the same set, and all fourteen names answer 200 from
+selfh.st. Homepage 2.8.0 maps the `sh-` prefix to that set.
+
+The seed and the live `/ohara/homepage/services.yaml` now say
+`icon: sh-immich.png`; see [homepage widgets](homepage-widgets.md#card-icons).
+On the real host the previous file is saved in
+`local/homepage-backups/20261202-231750-immich-icon`, the two files differ in
+that one line, the owner and mode (0640) are unchanged, and the running
+container reads the new value from its mounted configuration. The new icon URL
+answers 200 with an image. Homepage was not restarted. `tests/verify.sh` passes.
+
+Not verified: the icon in a signed-in browser. The dashboard's service list
+needs the owner's login, which was not used.
