@@ -267,8 +267,10 @@ Decisions by the owner of xdadwal.in on 2026-12-01:
   therefore not refused; choose strong ones.
 - Storage is `/ohara/healthlog` on the internal disk, not the USB media pool.
 
-On 2026-12-02 the owner chose Z.ai as the provider for the server-wide AI key:
-`HEALTHLOG_AI_HOSTS=api.z.ai`. No other host is listed.
+AI is off on this host by owner decision (2026-12-02). The owner tried Z.ai as
+the provider for the server-wide key that day, then cleared the key and switched
+the assistant off in Admin, AI settings. `HEALTHLOG_AI_HOSTS` is not set, so no
+extra host is allowed. The reasons are in [verification](verification.md).
 
 Deployed on 2026-12-01: both containers run, the LAN route, the DNS name and
 the Homepage link are in place. The three private values were produced by the
