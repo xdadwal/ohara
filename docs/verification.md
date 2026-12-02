@@ -1762,3 +1762,41 @@ Not built, by owner decision the same day: logging a dose from an NFC tag or QR
 code, and Alexa reminders. HealthLog has neither. Its per-medication API token
 is issued only for a medication of a signed-in account, and the four medications
 on this host belong to managed profiles.
+
+### Open pull requests merged; Abyss updated to upstream 2f80917 (2026-12-02)
+
+Owner request: review the open pull requests, merge what is sound and deploy.
+Merged into `master` in order, each with every CI job passing: #78 (HealthLog),
+#79 (ntfy administrator role), #81 (HealthLog AI hosts and the withdrawal
+above) and #80 (Abyss). #78, #79 and #81 were already applied on the host; the
+host checkout moved from the feature branch to `master`.
+
+Review of #80 before merging: the six vendored files are byte-identical to
+`AumGupta/abyss-jellyfin` at commit `2f809171ed7f3a34b5e78297608b5f2b63dd3f0f`
+and match `upstream.json`. The stylesheet names the same two external font
+origins as v1.2.3 and no new one. The new Spotlight backdrop takes its image URL
+from a message that the loader accepts only from its own Spotlight frame.
+
+On the real host, on `master`:
+
+- `tests/verify.sh`, `scripts/check`, `scripts/healthlog check` and
+  `scripts/healthlog status` and `scripts/ntfy status` pass; `scripts/status`
+  reports the containers running and reachable. The installed
+  `/etc/nginx/conf.d/ohara-lan.conf` is identical to the repository baseline.
+- Jellyfin reported one session and nothing playing. `scripts/jellyfin-theme
+  install` recreated only the Jellyfin container (healthy, 12.4.0) and
+  `scripts/jellyfin-theme check` passes. The private branding backup is
+  `local/jellyfin-theme-backups/20261202-190202-472009`.
+- Jellyfin serves `abyss.css`, `spotlight.html` and `spotlight-loader.js` with
+  the SHA-256 values in `upstream.json`, the web index carries the Spotlight
+  loader tag once, the branding CSS imports both theme stylesheets, and
+  `https://tv.xdadwal.in/web/ui/spotlight-loader.js` answers 200 through host
+  Nginx on loopback.
+
+Not verified: how the theme looks in a browser, on a television client or on a
+phone, and the new backdrop during Spotlight playback. Not run: the Docker smoke
+tests on the host; CI ran them for each pull request.
+
+Rollback for the theme: `git revert -m 1 19c0d63` undoes the merge of #80 and
+returns the v1.2.3 files; then run `scripts/jellyfin-theme install` with nothing
+playing.
