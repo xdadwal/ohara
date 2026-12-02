@@ -341,6 +341,10 @@ Guide: `docs/healthlog.md`; command: `scripts/healthlog`.
   (`https://ntfy.DOMAIN`); the owner enters the topic and credentials in its UI.
   Do not add another private origin, a device sync, AI provider, mail, push relay
   or single sign-on setting without an owner decision.
+- The server-wide AI key may call only the application's built-in providers plus
+  the hostnames in `HEALTHLOG_AI_HOSTS`. On this host the owner listed `api.z.ai`
+  on 2026-12-02; do not list another host. The key itself stays in the
+  application, never in `.env`.
 - Keep its state on the internal disk, outside the media pool. Its dumps are on
   the same disk; independent backups are not set up, so do not claim them.
 

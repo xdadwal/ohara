@@ -31,9 +31,11 @@ class HealthLogTests(unittest.TestCase):
     def setUp(self):
         self.c = config.load(ROOT / '.env.example')
 
-    def model(self):
+    def model(self, c=None):
         with patch.object(h, 'secrets', return_value=dict(FIXTURE)):
-            return json.loads(h.compose(self.c, ROOT, ['config', '--format', 'json'], capture=True))
+            return json.loads(
+                h.compose(c or self.c, ROOT, ['config', '--format', 'json'], capture=True)
+            )
 
     def test_compose_receives_only_its_own_values(self):
         with (
@@ -68,6 +70,7 @@ class HealthLogTests(unittest.TestCase):
         self.assertEqual(
             app['environment']['NOTIFICATION_PRIVATE_ORIGINS'], 'https://ntfy.xdadwal.in'
         )
+        self.assertEqual(app['environment']['ADMIN_AI_BASE_URL_ALLOWLIST'], '')
         self.assertNotIn('ports', db)
         self.assertNotIn('/var/run/docker.sock', json.dumps(model))
         self.assertEqual(set(model['services']), {'app', 'db'})
@@ -89,6 +92,11 @@ class HealthLogTests(unittest.TestCase):
                 NOTIFICATION_PRIVATE_ORIGINS='https://ntfy.xdadwal.in,http://192.168.1.1'
             )
         )
+        broken(
+            lambda m: m['services']['app']['environment'].update(
+                ADMIN_AI_BASE_URL_ALLOWLIST='api.example.com'
+            )
+        )
         broken(lambda m: m['services']['app'].update(image='ghcr.io/mbombeck/healthlog:latest'))
         broken(lambda m: m['services']['app'].update(cap_drop=[]))
         broken(lambda m: m['services']['app'].update(privileged=True))
@@ -96,6 +104,40 @@ class HealthLogTests(unittest.TestCase):
         broken(lambda m: m['services']['app']['volumes'][0].update(source='/ohara/mnt/healthlog'))
         broken(lambda m: m['networks']['default'].update(external=True, name='ohara_default'))
         broken(lambda m: m['services'].update(extra={'image': 'x'}))
+
+    def test_ai_hosts_are_empty_unless_the_owner_lists_them(self):
+        def load(line):
+            with tempfile.TemporaryDirectory() as d:
+                env = Path(d) / '.env'
+                env.write_text((ROOT / '.env.example').read_text() + line)
+                return config.load(env)
+
+        self.assertNotIn('HEALTHLOG_AI_HOSTS', self.c)
+        self.assertEqual(h.ai_hosts(self.c), '')
+        listed = load('HEALTHLOG_AI_HOSTS=api.example.com,llm.example.org\n')
+        self.assertEqual(h.ai_hosts(listed), 'api.example.com,llm.example.org')
+        model = self.model(listed)
+        self.assertEqual(
+            model['services']['app']['environment']['ADMIN_AI_BASE_URL_ALLOWLIST'],
+            'api.example.com,llm.example.org',
+        )
+        h.validate_model(model, listed, ROOT, FIXTURE)
+        # A project that allows a host the configuration does not list is refused.
+        with self.assertRaises(ValueError):
+            h.validate_model(model, self.c, ROOT, FIXTURE)
+        for bad in (
+            'https://api.example.com',
+            'api.example.com/v1',
+            'api.example.com:8443',
+            '192.168.1.5',
+            'localhost',
+            '*.example.com',
+            'API.example.com',
+            'api.example.com,',
+            'api.example.com,api.example.com',
+        ):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                load(f'HEALTHLOG_AI_HOSTS={bad}\n')
 
     def test_pins_require_the_official_release_and_matching_database(self):
         pins = h.images(ROOT)

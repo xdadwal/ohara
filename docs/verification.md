@@ -1712,3 +1712,23 @@ application container, which reports healthy with the variable set to
 `https://ntfy.xdadwal.in`; the database container was not recreated. Not
 verified: the owner's test notification from HealthLog and its arrival on the
 phone.
+
+### HealthLog server-wide AI key allowed to call Z.ai (2026-12-02)
+
+The owner's server-wide AI settings (Admin, AI settings) were refused with "Some
+of the entries were not accepted, so nothing was changed". The container log gave
+the reason five times between 11:02 and 11:06 UTC: "Base URL host 'api.z.ai' not
+in allowlist. Set ADMIN_AI_BASE_URL_ALLOWLIST if you need a custom provider".
+The pinned application accepts only six built-in provider hosts and the Compose
+file passed no addition. The optional `HEALTHLOG_AI_HOSTS` setting now supplies
+that variable; see [healthlog](healthlog.md#server-wide-ai-key).
+
+`tests/verify.sh` passes. On the real host the line `HEALTHLOG_AI_HOSTS=api.z.ai`
+was appended to the private `.env` (mode 0600 kept). The resolved main-stack
+model has the same SHA-256 before and after. `scripts/healthlog check` passes and
+`scripts/healthlog up` recreated the application container, which reports
+healthy on 1.49.1 with `ADMIN_AI_BASE_URL_ALLOWLIST=api.z.ai` and the ntfy origin
+unchanged; the database container was not recreated. From inside the container
+`https://api.z.ai/` answers over HTTPS. Not verified: the owner saving the key,
+model and base URL in the application, and an AI response from the provider.
+`tests/smoke_healthlog.py` was not rerun.

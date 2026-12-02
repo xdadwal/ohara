@@ -48,6 +48,12 @@ def ntfy_hostname(c):
     return c.get('NTFY_HOST', 'ntfy.' + c['DOMAIN'])
 
 
+def ai_hosts(c):
+    """Hostnames the server-wide AI key may call besides the application's built-in
+    list. Empty unless the owner sets HEALTHLOG_AI_HOSTS."""
+    return c.get('HEALTHLOG_AI_HOSTS', '')
+
+
 def storage(c):
     """DATA_ROOT/healthlog, which must be a real path outside the media pool."""
     path = Path(c['DATA_ROOT']) / 'healthlog'
@@ -91,6 +97,7 @@ def compose(c, root, args, *, static=False, capture=False, timeout=60):
         'DATA_ROOT': c['DATA_ROOT'],
         'HEALTHLOG_HOST': hostname(c),
         'HEALTHLOG_NTFY_HOST': ntfy_hostname(c),
+        'HEALTHLOG_AI_HOSTS': ai_hosts(c),
     }
     values.update(images(root))
     values.update(dict.fromkeys(credentials.HEALTHLOG_KEYS, '') if static else secrets(root))
@@ -128,6 +135,7 @@ def validate_model(model, c, root, values):
         'NEXT_PUBLIC_APP_URL': origin,
         'APP_URL': origin,
         'NOTIFICATION_PRIVATE_ORIGINS': 'https://' + ntfy_hostname(c),
+        'ADMIN_AI_BASE_URL_ALLOWLIST': ai_hosts(c),
     }
     networks = model.get('networks', {})
     if (
@@ -157,7 +165,7 @@ def validate_model(model, c, root, values):
     ):
         raise ValueError(
             'HealthLog must keep its loopback port, private database, dedicated storage, '
-            'pinned images and disabled outbound requests'
+            'pinned images, disabled outbound requests and listed AI hosts'
         )
 
 
