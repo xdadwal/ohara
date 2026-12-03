@@ -1820,3 +1820,44 @@ answers 200 with an image. Homepage was not restarted. `tests/verify.sh` passes.
 
 Not verified: the icon in a signed-in browser. The dashboard's service list
 needs the owner's login, which was not used.
+
+### Movie size limit extended to every Radarr quality (2026-12-03)
+
+Owner report: Pride & Prejudice (2005) would not open in Jellyfin and could not
+be downloaded again, and a movie of about 40 GB had been downloaded.
+
+Both were the same title. Seerr request 48 of 2026-11-17, made by the
+administrator account, carried Radarr profile 1 ("Any") instead of the default
+HD-1080p; it is the only request on this host with another profile, and Seerr
+has no override rule. Radarr grabbed a 43.6 GB BR-DISK image, which the size
+limits did not cover because they bounded only the four encoded 1080p qualities.
+Jellyfin could not play the image (playback stopped at 0 ms several times on
+2026-12-03), and the item was then deleted in Jellyfin, which removed the
+library folder. Radarr recorded the file as missing and stopped monitoring the
+movie. Seerr still showed it as available with the deleted Jellyfin item's ID,
+so its link opened nothing and no request was offered.
+
+Changed on the real host:
+
+- `scripts/media-setup --quality-only` now bounds every other Radarr quality;
+  see [media](media.md#movies-under-another-profile). After the run all 30
+  Radarr quality rows have a maximum of 79.47 MiB/min: the four policy rows are
+  8 / 30 / 79.47 as before and the other 26 are 0 / 79.47 / 79.47. Sonarr's rows
+  are unchanged. Nothing was searched, grabbed or deleted; the queue stayed empty.
+- Seerr's Media Availability Sync job was run once ahead of its 05:00 schedule.
+  The title is now "deleted" in Seerr with no Jellyfin item, so it can be
+  requested again; see
+  [media](media.md#requesting-a-title-again-after-deleting-it).
+
+Checked: Radarr's interactive search for the movie returned 44 releases and
+refused all three above 12 GB, the 43.6 GB image among them, with "larger than
+maximum allowed 9.9 GB"; the largest accepted release is 9.4 GB. No release was
+picked. `tests/verify.sh` passes.
+
+Left as it is, for the owner: the Radarr movie is still unmonitored on the "Any"
+profile until it is requested again, and the 43.6 GB image is still in
+`downloads/complete/movies` as a stopped torrent. Not verified: whether Jellyfin
+still lists the title (its API was not queried) and the new request end to end.
+
+Rollback: restore the shipped sizes listed in
+[media](media.md#movies-under-another-profile) in Radarr's Settings → Quality.

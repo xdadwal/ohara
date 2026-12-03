@@ -312,6 +312,49 @@ change the exclusions. Limits scale with runtime; season packs and runtime
 estimation can affect episode size calculations. Preferred size is a selection
 hint, not a fixed download size or a guarantee of the smallest release.
 
+### Movies under another profile
+
+A Seerr administrator can pick another Radarr profile in a request's advanced
+options, and a movie added in Radarr itself can use any profile. Radarr ships
+remux, 4K and disc-image qualities with no maximum size, so such a request could
+fetch a 40 GB disc image that Jellyfin may not even play. The same command
+therefore gives every other Radarr quality the movie maximum of 79.47 MiB/min:
+no movie download can exceed about 10 GB for 120 minutes, whatever its profile.
+A quality's minimum is kept. Its preferred size is lowered only when it was
+unset or above the maximum, which keeps "prefer the largest release" within the
+limit. A quality already inside the limit is not rewritten.
+
+In practice this stops remux, 4K and disc-image downloads, because almost none
+are that small. Sonarr is not changed: its remux and 4K qualities keep their
+shipped sizes and stay excluded only from HD-1080p.
+
+To check, read Settings → Quality in Radarr: no row has an unlimited maximum.
+For one title, Radarr's interactive search lists what would be refused and why
+("larger than maximum allowed"); it downloads nothing until a release is picked.
+
+To undo it, set the rows back in Settings → Quality. Radarr ships the qualities
+below 1080p as 0 / 95 / 100 MiB/min and Remux-1080p, every 2160p quality,
+BR-DISK and Raw-HD as 0 with no preferred or maximum size. Running the command
+again reapplies the limit.
+
+### Requesting a title again after deleting it
+
+Deleting a movie in Jellyfin removes its library folder. Radarr then marks the
+file missing and stops monitoring the movie, and it keeps the profile the title
+was first requested with. Seerr goes on showing the title as available, with a
+link to a Jellyfin page that no longer exists, until its Media Availability Sync
+job runs (daily at 05:00). Until then the title cannot be requested again.
+
+1. In Seerr, open Settings → Jobs & Cache and run Media Availability Sync, or
+   wait for the next run. The title then shows as deleted.
+2. Request it again in Seerr without changing the advanced options. Seerr sets
+   the existing Radarr movie to the default HD-1080p profile, monitors it and
+   starts a search.
+
+The first download stays in `downloads/complete` under the storage policy. Once
+its library copy is deleted it is no longer a hardlink and occupies its full
+size; remove that torrent with its files in qBittorrent to reclaim the space.
+
 Filtering happens in Radarr/Sonarr after indexer results arrive, so Prowlarr sync
 cannot overwrite it. Both H.264 and HEVC remain eligible to preserve availability;
 this policy does not guarantee direct play on every Jellyfin client. See the
