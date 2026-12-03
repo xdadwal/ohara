@@ -177,7 +177,8 @@ Guide: `docs/media.md`. Media services are explicitly approved.
   applying qBittorrent seeding limits, because reaching a limit can immediately
   trigger source deletion.
 - Existing accounts, quality: use `scripts/media-setup --quality-only` for the
-  bounded HD-1080p policy. Size definitions affect all profiles; preserve existing
+  bounded HD-1080p policy. Size definitions affect all profiles, and every Radarr
+  quality carries the movie maximum (owner request, 2026-12-03); preserve existing
   files and do not search/redownload to enforce future acquisition preferences.
 
 ### Jellyfin add-ons
