@@ -1861,3 +1861,21 @@ still lists the title (its API was not queried) and the new request end to end.
 
 Rollback: restore the shipped sizes listed in
 [media](media.md#movies-under-another-profile) in Radarr's Settings → Quality.
+
+### Seerr availability sync made hourly (2026-12-03)
+
+Owner decision, following the report above: the owner rarely opens Seerr, so a
+title deleted in Jellyfin should become requestable again without a manual sync.
+
+On the real host Seerr's Media Availability Sync schedule changed from
+`0 0 5 * * *` (daily at 05:00) to `0 0 */1 * * *` (every hour) through Seerr's
+own job-schedule API, the call its Jobs & Cache dialog makes; see
+[media](media.md#requesting-a-title-again-after-deleting-it). Seerr saved the
+value in `/ohara/seerr/settings.json`, reported the next run as 23:00 the same
+evening and was not restarted. The run earlier that day took about one second.
+No other job schedule was changed.
+
+Not verified: a scheduled hourly run itself, which had not yet come due.
+
+Rollback: choose every 24 hours for the job in Settings → Jobs & Cache; the
+media guide explains how that differs from the shipped 05:00 value.

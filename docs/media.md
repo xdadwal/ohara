@@ -343,10 +343,20 @@ Deleting a movie in Jellyfin removes its library folder. Radarr then marks the
 file missing and stops monitoring the movie, and it keeps the profile the title
 was first requested with. Seerr goes on showing the title as available, with a
 link to a Jellyfin page that no longer exists, until its Media Availability Sync
-job runs (daily at 05:00). Until then the title cannot be requested again.
+job runs. Until then the title cannot be requested again. Jellyfin notifies
+neither service; each one finds the missing file on its own schedule.
 
-1. In Seerr, open Settings → Jobs & Cache and run Media Availability Sync, or
-   wait for the next run. The title then shows as deleted.
+Seerr ships that job as daily at 05:00. On xdadwal.in the owner asked for it
+every hour (2026-12-03): in Seerr, open Settings → Jobs & Cache, edit Media
+Availability Sync and choose every 1 hour. Seerr stores the choice as
+`0 0 */1 * * *` under `jobs.availability-sync.schedule` in its `settings.json`
+and applies it without a restart; the job list shows the next run on the hour.
+Setup does not change this schedule, so repeat the step on a rebuilt Seerr. The
+dialog offers intervals in hours only: choosing every 24 hours runs the job once
+a day at midnight, which is the nearest it gets to the shipped 05:00 value.
+
+1. Wait for the next run, or in Settings → Jobs & Cache run Media Availability
+   Sync now. The title then shows as deleted.
 2. Request it again in Seerr without changing the advanced options. Seerr sets
    the existing Radarr movie to the default HD-1080p profile, monitors it and
    starts a search.
