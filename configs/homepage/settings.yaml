@@ -16,7 +16,9 @@ layout:
     style: column
   Images & Videos:
     style: column
+  Personal:
+    style: column
   Arr:
     style: row
     columns: 4
-maxGroupColumns: 5
+maxGroupColumns: 6

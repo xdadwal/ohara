@@ -1879,3 +1879,22 @@ Not verified: a scheduled hourly run itself, which had not yet come due.
 
 Rollback: choose every 24 hours for the job in Settings → Jobs & Cache; the
 media guide explains how that differs from the shipped 05:00 value.
+
+### HealthLog moved to a Personal dashboard group (2026-12-07)
+
+Owner request. The repository seed (`configs/homepage/services.yaml`) and
+`scripts/healthlog homepage` now place the HealthLog card in a new **Personal**
+group after Images & Videos; `configs/homepage/settings.yaml` gives that group a
+column and raises `maxGroupColumns` from 5 to 6 so it stays on the top row.
+
+Live: the installed `services.yaml` and `settings.yaml` were saved to
+`local/homepage-services.yaml.20261207-pre-personal-group` and
+`local/homepage-settings.yaml.20261207-pre-personal-group`. The card was moved
+with the same YAML helper `scripts/healthlog` uses (the file round-tripped
+unchanged before the edit), and the seed `settings.yaml` was copied over the
+installed one (they were identical before). Verified: every card is unchanged
+apart from HealthLog's group, the group order is Media, 3D Print, Utility,
+Networking, Images & Videos, Personal, Arr inside the container, and Homepage
+logged no errors without a restart. `tests/verify.sh` passed. Rendered layout
+confirmed by the owner after a browser refresh: pending. Rollback: copy the two
+saved files back to `/ohara/homepage/`.

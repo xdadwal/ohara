@@ -284,7 +284,7 @@ def homepage(c, root):
     if homepage_services.cards(data, 'HealthLog'):
         print('Existing HealthLog Homepage card preserved.')
         return
-    homepage_services.group(data, 'Utility').append(
+    homepage_services.group(data, 'Personal').append(
         {
             'HealthLog': {
                 'icon': 'mdi-heart-pulse',

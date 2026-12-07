@@ -299,10 +299,13 @@ class HealthLogTests(unittest.TestCase):
             import yaml
 
             data = yaml.safe_load(live.read_text())
-            cards = data[0]['Utility']
-            self.assertEqual(cards[0]['ntfy']['widget'], {'type': 'customapi'})
             self.assertEqual(
-                cards[1]['HealthLog'],
+                data[0]['Utility'],
+                [{'ntfy': {'href': 'https://ntfy.xdadwal.in', 'widget': {'type': 'customapi'}}}],
+            )
+            self.assertEqual(list(data[1]), ['Personal'])
+            self.assertEqual(
+                data[1]['Personal'][0]['HealthLog'],
                 {
                     'icon': 'mdi-heart-pulse',
                     'href': 'https://health.xdadwal.in',
