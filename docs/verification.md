@@ -1880,6 +1880,26 @@ Not verified: a scheduled hourly run itself, which had not yet come due.
 Rollback: choose every 24 hours for the job in Settings → Jobs & Cache; the
 media guide explains how that differs from the shipped 05:00 value.
 
+### Bambuddy slicing with imported filament profiles fixed (2026-12-07)
+
+Every Bambuddy slice with the owner's picked profiles had failed since
+2026-11-30 (flower_pocket, Piggy Bank, Fire Stick Remote Sleeve) with
+`Assigning from an empty vector`. Reproduced against the `orcaslicer` sidecar's
+`/slice` API from inside the Bambuddy container, with the stock `Bambu Lab A1
+mini 0.4 nozzle` and `0.20mm Standard @BBL A1M` profiles and the Fire Stick
+model: the stock `Bambu PLA Basic @BBL A1M` filament sliced; both imported
+Numakers profiles (PLA+ and PETG HS) crashed. Bisecting the profile's keys left
+only `filament_notes: ""`; with it as `[""]` or removed, both sliced. No print
+was started or queued.
+
+Applied with the owner's approval: `/app/data/bambuddy.db` copied with SQLite's
+backup API to `/ohara/bambuddy/data/bambuddy.db.20261207-pre-filament-notes`
+(integrity check ok), then only `filament_notes` changed to `[""]` in
+`local_presets` rows 1 and 2; integrity check ok. Re-sliced the Fire Stick model
+with each stored profile read back from the database: both succeeded (about 3.0
+and 3.2 MB). The owner then confirmed that slicing from the Bambuddy UI works.
+Procedure and rollback: [OrcaSlicer](orcaslicer.md#imported-filament-profile-crashes-the-slicer).
+
 ### HealthLog moved to a Personal dashboard group (2026-12-07)
 
 Owner request. The repository seed (`configs/homepage/services.yaml`) and
