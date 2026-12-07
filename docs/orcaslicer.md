@@ -87,6 +87,45 @@ authored projects may encounter Orca CLI compatibility issues. A healthy sidecar
 alone does not prove that a particular project can be sliced. Never rename an
 unsliced .3mf to .gcode.3mf as a workaround.
 
+### Imported filament profile crashes the slicer
+
+Symptom: every slice that uses a filament profile imported from Bambu Studio
+fails, whatever the model, with `Slicer process failed (signal SIGABRT)` and
+`ConfigOptionVector::set_at(): Assigning from an empty vector` in the Bambuddy and
+`orcaslicer` container logs. Slices without picked profiles still work.
+
+Cause: Bambu Studio exports an empty Notes field as `"filament_notes": ""`, a
+plain string. OrcaSlicer (2.4.2 in the 1.3.2 sidecar) holds that option as a list
+and aborts when it loads an empty one. Found and fixed on this host on
+2026-12-07 for the two imported Numakers profiles; not reported upstream yet.
+
+Fix, owner-approved data change: back up Bambuddy's database, then store the
+value as a one-element list (what OrcaSlicer itself exports). Bambuddy's UI cannot
+edit this field. Run from the host:
+
+```sh
+docker exec -i CONTAINER_ID python3 -I - <<'PY'
+import sqlite3, json
+db = sqlite3.connect('/app/data/bambuddy.db')
+backup = sqlite3.connect('/app/data/bambuddy.db.YYYYMMDD-pre-filament-notes')
+db.backup(backup); backup.close()
+with db:
+    for pid, setting in db.execute('select id, setting from local_presets').fetchall():
+        d = json.loads(setting)
+        if d.get('filament_notes') == '':
+            d['filament_notes'] = ['']
+            db.execute('update local_presets set setting=? where id=?', (json.dumps(d), pid))
+            print('fixed preset', pid)
+PY
+```
+
+Bambuddy reads presets from the database for each slice, so no restart is
+needed. Owner alternative without a database change: type any text in the
+filament's Notes in Bambu Studio, export again, delete and re-import the profile
+in Bambuddy, then reselect it in saved slicer pipelines and the printer's
+filament slot (a re-import gets a new ID). Rollback: stop Bambuddy, copy the
+backup file over `bambuddy.db` (removing its `-wal`/`-shm` files), start it.
+
 ## Verification, upgrades and recovery
 
 ```sh
