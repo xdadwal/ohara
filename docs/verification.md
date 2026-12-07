@@ -1897,6 +1897,6 @@ backup API to `/ohara/bambuddy/data/bambuddy.db.20261207-pre-filament-notes`
 (integrity check ok), then only `filament_notes` changed to `[""]` in
 `local_presets` rows 1 and 2; integrity check ok. Re-sliced the Fire Stick model
 with each stored profile read back from the database: both succeeded (about 3.0
-and 3.2 MB). Not verified: a slice started from the Bambuddy UI by the owner.
+and 3.2 MB). The owner then confirmed that slicing from the Bambuddy UI works.
 Procedure and rollback: [OrcaSlicer](orcaslicer.md#imported-filament-profile-crashes-the-slicer).
 
