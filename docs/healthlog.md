@@ -156,8 +156,8 @@ scripts/healthlog homepage
   and verify the route for another domain, certificate or subnet first.
 - `dns` adds one exact rewrite for `health.DOMAIN` to the LAN resolver in use and
   preserves every other record.
-- `homepage` adds a plain link card named HealthLog to the **Utility** group of
-  the live Homepage `services.yaml`, after saving the previous file under
+- `homepage` adds a plain link card named HealthLog to the **Personal** group
+  (created if missing) of the live Homepage `services.yaml`, after saving the previous file under
   `local/healthlog-backups/`. The card has no widget and needs no key. Restart
   only Homepage through the normal main-stack lifecycle if it does not appear.
 

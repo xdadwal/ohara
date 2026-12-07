@@ -33,10 +33,6 @@
         icon: ntfy.png
         href: "https://ntfy.{{HOMEPAGE_VAR_DOMAIN}}"
         description: Server notifications
-    - HealthLog:
-        icon: mdi-heart-pulse
-        href: "https://health.{{HOMEPAGE_VAR_DOMAIN}}"
-        description: Family health record (local network)
     - qBittorrent:
         icon: qbittorrent.png
         href: "https://qbittorrent.{{HOMEPAGE_VAR_DOMAIN}}"
@@ -80,6 +76,11 @@
           key: "{{HOMEPAGE_VAR_IMMICH_API_KEY}}"
           version: 2
           fields: [photos, videos, storage]
+- Personal:
+    - HealthLog:
+        icon: mdi-heart-pulse
+        href: "https://health.{{HOMEPAGE_VAR_DOMAIN}}"
+        description: Family health record (local network)
 - Arr:
     - Seerr:
         icon: jellyseerr.png

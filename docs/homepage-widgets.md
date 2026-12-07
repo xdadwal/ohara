@@ -201,7 +201,7 @@ were checked for absence of the actual key.
 
 ## Queue, torrent and DNS widgets
 
-The dashboard uses six groups selected by the owner:
+The dashboard uses seven groups selected by the owner:
 
 - **Media** (first section): Jellyfin and Navidrome.
 - **Arr:** Seerr, Radarr, Sonarr, Lidarr, Maintainerr, Prowlarr and Bazarr.
@@ -209,9 +209,11 @@ The dashboard uses six groups selected by the owner:
 - **Utility:** ntfy and qBittorrent.
 - **Networking:** AdGuard Home and OpenSpeedTest.
 - **Images & Videos:** Immich.
+- **Personal:** optional HealthLog (family health record, LAN-only).
 
 Maintainerr stays with Arr; qBittorrent sits in Utility with ntfy. Media stays
-first, followed by 3D Print, Utility, Networking and Images & Videos as columns.
+first, followed by 3D Print, Utility, Networking, Images & Videos and Personal
+as columns (`maxGroupColumns: 6`).
 Arr is a wide four-card row below those columns. Smaller displays wrap
 responsively; native CPU temperature remains enabled. Full service
 cards, links and widget settings are preserved when regrouping the live dashboard.
