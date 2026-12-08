@@ -1949,14 +1949,24 @@ Repository: `tests/verify.sh` passed and `python3 tests/smoke_lan_proxy.py`
 passed with the Vegapunk hostname added (allowed and refused sources, redirect,
 forged headers) and the six public routes unchanged.
 
-Pending:
+Nginx route, applied the same day with the owner's authorization:
+`sudo scripts/lan-proxy --apply` backed up the previous file to
+`/var/backups/ohara/ohara-lan-20261209-015727-c_cotoby`, installed the baseline
+and reloaded Nginx. `cmp configs/nginx/deployed/ohara-lan.conf
+/etc/nginx/conf.d/ohara-lan.conf` is silent. Checked from the host itself:
 
-- The Nginx route. `sudo -n` is not available to the agent, so
-  `/etc/nginx/conf.d/ohara-lan.conf` still holds the previous baseline and
-  `https://vegapunk.xdadwal.in` does not answer yet. The owner runs
-  `sudo scripts/lan-proxy --apply`.
-- After that: HTTPS and the 403 for outside sources on the real host, the
-  rendered Homepage card, and the owner's account creation and sign-in. No
-  administrator account existed when this was written.
+- To 192.168.1.101: `https://vegapunk.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, `/api/health` answers through the route, and HTTP
+  redirects with 301 to HTTPS. The name resolves to 192.168.1.101 through the
+  system resolver.
+- To the host's tailnet address, a source outside the allowlist: 403 on HTTP and
+  HTTPS, also with forged `X-Forwarded-For` and `X-Real-IP` headers.
+- The nine other LAN hosts, Seerr and the eight public hostnames answer as
+  before (200 or their usual sign-in redirects); `health.xdadwal.in` still
+  returns 403 to the outside source.
+
+Pending: a check from a second LAN device and from a network outside the LAN,
+the rendered Homepage card, and the owner's account creation and sign-in. No
+administrator account existed when this was written.
 
 Rollback: [Vegapunk](vegapunk.md#rollback).
