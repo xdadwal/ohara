@@ -53,10 +53,10 @@ LAN device -> ISP router (192.168.1.1)
   `https://adguard.DOMAIN` ([lan-services.md](lan-services.md)). Its login is
   the owner's; the server holds it only as `ADGUARD_PASSWORD` for the Homepage
   widget, which reads that dashboard directly.
-- Eighteen exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
+- Nineteen exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
   `bazarr`, `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
-  `prowlarr`, `qbittorrent`, `radarr`, `seerr`, `sonarr`, `speed` and `tv` under
-  the domain. They serve
+  `prowlarr`, `qbittorrent`, `radarr`, `seerr`, `sonarr`, `speed`, `tv` and
+  `vegapunk` (added 2026-12-09) under the domain. They serve
   [LAN-only routes](lan-services.md) live in that AdGuard.
   The `kutt` rewrite was deleted on 2026-11-26 by owner request, after Kutt was
   retired.
@@ -94,7 +94,8 @@ Unchanged by the network move and described in [stack](stack.md),
 - Compose projects: `ohara` (eleven applications), `ohara-immich`,
   `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`,
   `ohara-healthlog`, and the
-  stopped `ohara-dns`.
+  stopped `ohara-dns`. Vegapunk's own project `vegapunk` runs from its own
+  checkout, outside this repository ([vegapunk](vegapunk.md)).
 - Media lives on the mergerfs pool at `/ohara/mnt` over an internal directory and
   two USB drives; see
   [storage pool](storage-pool.md). The storage watchdog stops media applications
@@ -145,10 +146,10 @@ address outside the ISP router's DHCP range, reserved there.
    - AdGuard, Settings, DNS settings: upstream `127.0.0.1:5335`; fallback the
      owner's chosen plain resolver; allowed clients `192.168.1.0/24`; private
      reverse resolvers off. General settings: query log retention 24 hours.
-   - AdGuard, Filters, DNS rewrites: the eighteen names listed under "DNS path",
+   - AdGuard, Filters, DNS rewrites: the nineteen names listed under "DNS path",
      each answering 192.168.1.101. The server's service scripts add their own
      name when they run (`scripts/bambuddy`, `scripts/maintainerr`, `scripts/healthlog`,
-     `scripts/ntfy`), because `DNS_IP` points them at this dashboard.
+     `scripts/ntfy`, `scripts/vegapunk`), because `DNS_IP` points them at this dashboard.
    - OpenWrt UI, Network, Wireless: the same network name, WPA2 passphrase and
      security mode as the ISP router on both radios, on different channels (11
      and 40 here against the ISP router's 3 and 157). Then set the radio

@@ -350,6 +350,27 @@ Guide: `docs/healthlog.md`; command: `scripts/healthlog`.
 - Keep its state on the internal disk, outside the media pool. Its dumps are on
   the same disk; independent backups are not set up, so do not claim them.
 
+### Vegapunk
+
+Guide: `docs/vegapunk.md`; command: `scripts/vegapunk`.
+
+- Optional Vegapunk (a web interface for the host and its containers, with an
+  agent) was approved by the owner on 2026-12-09. It is not an Ohara Compose
+  project: it is built and run from its own checkout by its own
+  `scripts/setup.sh`. Ohara adds only the LAN-only route, DNS name, Homepage card
+  and a status check, and never builds, starts, stops or configures it.
+- It holds the Docker socket and reads the host's `/` as the owner's user, which
+  includes this repository's private `.env`. Keep it published on
+  `127.0.0.1:8000` only and its route LAN-only; never publish it.
+- Do not edit its `compose.yaml`, or `VEGAPUNK_UID`/`VEGAPUNK_GID` in its `.env`,
+  and do not widen or narrow its host access without an owner decision. Its
+  loopback port and cookie setting live in its two git-ignored files.
+- The owner creates the administrator account and enters any AI provider key in
+  the browser. Never ask for, store or pass the password or the key, never
+  create the account, and never approve a fix. Relay the setup token only.
+- Never remove its `vegapunk-data` volume. Ohara does not back it up; do not
+  claim a backup.
+
 ### Tailscale
 
 Guide: `docs/tailscale.md`; command: `scripts/tailscale --help`.

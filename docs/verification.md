@@ -1918,3 +1918,45 @@ Networking, Images & Videos, Personal, Arr inside the container, and Homepage
 logged no errors without a restart. `tests/verify.sh` passed. Rendered layout
 confirmed by the owner after a browser refresh: pending. Rollback: copy the two
 saved files back to `/ohara/homepage/`.
+
+### Vegapunk installed and linked as a LAN-only service (2026-12-09)
+
+Owner request. [Vegapunk](vegapunk.md) 0.1.0 (tag `v0.1.0`, commit `645d2ef`) was
+cloned to `~/vegapunk` and started with its own `sh scripts/setup.sh` as uid
+1000, with `VEGAPUNK_PORT=127.0.0.1:8000` in its `.env` (the owner chose loopback
+over upstream's every-interface default) and `VEGAPUNK_SECURE_COOKIES: "1"` in
+its `compose.override.yaml`. Its `compose.yaml` is unmodified and its checkout is
+clean. No password or AI provider key was handled.
+
+Real host, verified: Docker 29.10.0 and Compose 5.6.0; the container is healthy,
+not privileged and runs as `1000:1000`; `ss -ltn` shows only `127.0.0.1:8000`;
+`/api/health` answers locally; `scripts/vegapunk status` passes. Upstream's guide
+says Linux had not been run by its author, so this is a first Linux run of its
+setup script (Debian 13).
+
+Live changes made without administrator access:
+
+- `scripts/vegapunk dns` added the exact rewrite. `vegapunk.xdadwal.in` answers
+  192.168.1.101 from 192.168.1.105 over UDP and TCP; `health` and `maintainerr`
+  still answer as before.
+- `scripts/vegapunk homepage` added the card to **Utility**; the previous file is
+  in `local/vegapunk-backups/20261209-015003-homepage/`. With the new card
+  removed, the parsed file equals the saved one; owner and mode are unchanged
+  (1000:1000, 0640); the card is present inside the Homepage container and
+  Homepage logged no configuration error without a restart.
+
+Repository: `tests/verify.sh` passed and `python3 tests/smoke_lan_proxy.py`
+passed with the Vegapunk hostname added (allowed and refused sources, redirect,
+forged headers) and the six public routes unchanged.
+
+Pending:
+
+- The Nginx route. `sudo -n` is not available to the agent, so
+  `/etc/nginx/conf.d/ohara-lan.conf` still holds the previous baseline and
+  `https://vegapunk.xdadwal.in` does not answer yet. The owner runs
+  `sudo scripts/lan-proxy --apply`.
+- After that: HTTPS and the 403 for outside sources on the real host, the
+  rendered Homepage card, and the owner's account creation and sign-in. No
+  administrator account existed when this was written.
+
+Rollback: [Vegapunk](vegapunk.md#rollback).

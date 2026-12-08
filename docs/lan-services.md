@@ -15,8 +15,9 @@ certificate; no shared authentication service or public DNS record is added.
 | https://bazarr.xdadwal.in | 127.0.0.1:6767 |
 | https://maintainerr.xdadwal.in | 127.0.0.1:6246 |
 | https://health.xdadwal.in | 127.0.0.1:3020 (HealthLog, added 2026-12-01; a family application, not an administration tool) |
+| https://vegapunk.xdadwal.in | 127.0.0.1:8000 (Vegapunk, added 2026-12-09; installed from its own repository) |
 
-Fresh AdGuard setup seeds these nine exact names under DOMAIN, pointing to
+Fresh AdGuard setup seeds these ten exact names under DOMAIN, pointing to
 ADGUARD_BIND_IP (192.168.1.101 here). Existing installations retain their settings;
 setup does not overwrite or automatically reconcile existing records. Preserve existing
 rewrites, especially records the operator added; do not replace the entire list or
@@ -63,7 +64,7 @@ if someone supplies a matching Host/SNI or forged forwarding headers. This does
 not require publishing their names in public DNS or forwarding additional ports.
 
 Disposable check: `python3 tests/smoke_lan_proxy.py` runs both actual baseline
-files against fixture backends/certificates, checks the eight administration routes, the HealthLog route and the
+files against fixture backends/certificates, checks the eight administration routes, the HealthLog and Vegapunk routes and the
 LAN-only Seerr route, HTTP-to-HTTPS redirects, rejected sources and spoofed headers,
 plus the six public routes. It does not certify a real LAN client's routing or public reachability.
 
@@ -121,6 +122,10 @@ See [maintainerr.md](maintainerr.md).
 HealthLog has native accounts, but it holds health records and its first
 registered account becomes the administrator, so the owner keeps it LAN-only.
 Its route allows 1600 MB uploads for health-data imports. See [healthlog.md](healthlog.md).
+
+Vegapunk has a native administrator login, but it holds the Docker socket and can
+run approved commands on the host, so its route stays LAN-only. Ohara does not
+run it; the route only proxies to its loopback port. See [vegapunk.md](vegapunk.md).
 
 Bambuddy was promoted to public HTTPS on 2026-10-30 with the owner's explicit
 approval. Its independent `ohara-bambuddy.conf` is managed by
