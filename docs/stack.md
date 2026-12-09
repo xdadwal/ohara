@@ -25,6 +25,7 @@ persistent read-only overlay; see [theme operations](jellyfin-theme.md).
 | Nginx (host) | Public HTTPS reverse proxy | TCP 80/443 |
 | Immich (optional separate project) | Personal photos/videos; no ML | immich.xdadwal.in; loopback 2283 |
 | Bambuddy (optional separate project) | A1 mini management; native password login | bambuddy.xdadwal.in; loopback 8008 |
+| Vegapunk (optional, own repository) | Host and container web interface with an agent; native login | vegapunk.xdadwal.in, LAN-only; loopback 8000 |
 | AdGuard Home (optional) | LAN DNS, filtering, domain rewrites | Reserved LAN IPv4 TCP/UDP 53; loopback dashboard 3003. Stopped on this host since 2026-11-24; DNS runs on a separate device ([network](network.md)) |
 | Tailscale (optional host client) | Private remote OpenSSH; separate enrollment | Tailnet SSH port only via operator network policy |
 | Certbot (host) | Certificates and renewal | Host service/timer |
@@ -95,6 +96,12 @@ health record: the application and its own PostgreSQL 18 on a private network,
 with state under `DATA_ROOT/healthlog` on the internal disk. Its backend is
 loopback-only 3020; `health.xdadwal.in` is LAN-only by owner decision and its
 automatic outbound requests are off. See [HealthLog](healthlog.md).
+
+Vegapunk is an optional web interface for the host and its containers. It is not
+an Ohara Compose project: it is built and run from its own checkout by its own
+setup script, as the Compose project `vegapunk`. It holds the Docker socket, so
+its backend is loopback-only 8000 and `vegapunk.xdadwal.in` uses the LAN-only
+proxy, a Homepage card and an exact DNS rewrite. See [Vegapunk](vegapunk.md).
 
 Bambuddy is an optional independent Compose project for the owner's Bambu Lab
 A1 mini. Use `scripts/bambuddy` and [Bambuddy setup](bambuddy.md); printer access

@@ -1918,3 +1918,96 @@ Networking, Images & Videos, Personal, Arr inside the container, and Homepage
 logged no errors without a restart. `tests/verify.sh` passed. Rendered layout
 confirmed by the owner after a browser refresh: pending. Rollback: copy the two
 saved files back to `/ohara/homepage/`.
+
+### Vegapunk installed and linked as a LAN-only service (2026-12-09)
+
+Owner request. [Vegapunk](vegapunk.md) 0.1.0 (tag `v0.1.0`, commit `645d2ef`) was
+cloned to `~/vegapunk` and started with its own `sh scripts/setup.sh` as uid
+1000, with `VEGAPUNK_PORT=127.0.0.1:8000` in its `.env` (the owner chose loopback
+over upstream's every-interface default) and `VEGAPUNK_SECURE_COOKIES: "1"` in
+its `compose.override.yaml`. Its `compose.yaml` is unmodified and its checkout is
+clean. No password or AI provider key was handled.
+
+Real host, verified: Docker 29.10.0 and Compose 5.6.0; the container is healthy,
+not privileged and runs as `1000:1000`; `ss -ltn` shows only `127.0.0.1:8000`;
+`/api/health` answers locally; `scripts/vegapunk status` passes. Upstream's guide
+says Linux had not been run by its author, so this is a first Linux run of its
+setup script (Debian 13).
+
+Live changes made without administrator access:
+
+- `scripts/vegapunk dns` added the exact rewrite. `vegapunk.xdadwal.in` answers
+  192.168.1.101 from 192.168.1.105 over UDP and TCP; `health` and `maintainerr`
+  still answer as before.
+- `scripts/vegapunk homepage` added the card to **Utility**; the previous file is
+  in `local/vegapunk-backups/20261209-015003-homepage/`. With the new card
+  removed, the parsed file equals the saved one; owner and mode are unchanged
+  (1000:1000, 0640); the card is present inside the Homepage container and
+  Homepage logged no configuration error without a restart.
+
+Repository: `tests/verify.sh` passed and `python3 tests/smoke_lan_proxy.py`
+passed with the Vegapunk hostname added (allowed and refused sources, redirect,
+forged headers) and the six public routes unchanged.
+
+Nginx route, applied the same day with the owner's authorization:
+`sudo scripts/lan-proxy --apply` backed up the previous file to
+`/var/backups/ohara/ohara-lan-20261209-015727-c_cotoby`, installed the baseline
+and reloaded Nginx. `cmp configs/nginx/deployed/ohara-lan.conf
+/etc/nginx/conf.d/ohara-lan.conf` is silent. Checked from the host itself:
+
+- To 192.168.1.101: `https://vegapunk.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, `/api/health` answers through the route, and HTTP
+  redirects with 301 to HTTPS. The name resolves to 192.168.1.101 through the
+  system resolver.
+- To the host's tailnet address, a source outside the allowlist: 403 on HTTP and
+  HTTPS, also with forged `X-Forwarded-For` and `X-Real-IP` headers.
+- The nine other LAN hosts, Seerr and the eight public hostnames answer as
+  before (200 or their usual sign-in redirects); `health.xdadwal.in` still
+  returns 403 to the outside source.
+
+Pending: a check from a second LAN device and from a network outside the LAN,
+the rendered Homepage card, and the owner's account creation and sign-in. No
+administrator account existed when this was written.
+
+Rollback: [Vegapunk](vegapunk.md#rollback).
+
+### Vegapunk upgraded from 0.1.0 to 0.2.0 (2026-12-10)
+
+Owner request. Upstream's 0.2.0 (tag `v0.2.0`, commit `b58e50c`) adds read-only
+`/mcp` access with tokens made under Settings > Access, shows one temperature on
+the Host screen and fixes three agent behaviours. `compose.yaml` and
+`scripts/setup.sh` are identical in both tags, so the port mapping, mounts and
+reverse-proxy setting are unchanged.
+
+Followed [Vegapunk](vegapunk.md#existing-installations): with the container
+stopped, the data volume was archived to `~/vegapunk-backup-0.1.0-20261210.tar`
+(mode 0600, 24 MB; it lists `vegapunk.db`, `conversations.db`, `vegapunk.toml`
+and `secret.key`), then `git pull --ff-only` and `sh scripts/setup.sh` as uid
+1000. The archive was listed, not restored: a restore is untested. Docker pulled
+`python:3.12-slim` for the archive step. No password, AI provider key or access
+token was handled.
+
+Real host, verified afterwards: `python -m vegapunk version` prints 0.2.0; the
+container is healthy with no restarts, not privileged, running as `1000:1000`;
+`ss -ltn` shows only `127.0.0.1:8000`; `scripts/vegapunk status` passes and
+reports that the administrator account exists (the owner created it under
+0.1.0), so `setup.sh` printed no token; the container log has no error or
+traceback; Vegapunk's checkout is clean and its two git-ignored files are
+unchanged. The Nginx route, DNS rewrite and Homepage card were not touched.
+
+Checked from the host itself, through the route:
+
+- To 192.168.1.101: `https://vegapunk.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, `/api/health` answers, HTTP redirects with 301 to HTTPS,
+  and `/mcp` returns 401 to a POST without a token and 405 to a GET.
+- To the host's tailnet address, with forged `X-Forwarded-For` and `X-Real-IP`:
+  403 on `/` and `/mcp` over HTTPS, and 403 on HTTP.
+
+Pending: the owner's sign-in under 0.2.0 and a look at the new Access tab; an
+`/mcp` request with a real token (none exists unless the owner makes one); and
+the items still open from 2026-12-09 (a second LAN device, an outside network,
+the rendered Homepage card).
+
+Rollback: check out `v0.1.0` in `~/vegapunk` and restore the archive with
+upstream's "Restore" steps. They delete the current volume, so they need the
+owner's decision.

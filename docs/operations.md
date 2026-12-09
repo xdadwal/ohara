@@ -473,6 +473,16 @@ link. Main-stack `up` does not start it. The owner registers the first account,
 which becomes the administrator; nothing creates one for them. Its dumps stay on
 the same disk; an independent backup is not set up.
 
+## Optional Vegapunk
+
+Use [vegapunk.md](vegapunk.md) and `scripts/vegapunk --help` for the host and
+container web interface. It is installed, upgraded and stopped from its own
+checkout with its own setup script; Ohara's commands never start it. Ohara adds
+the LAN-only route, DNS name and Homepage link, and `scripts/vegapunk status`
+checks that it is still published on loopback only. The owner creates its
+administrator account and enters any AI provider key in the browser. Its data
+volume is not backed up by Ohara.
+
 ## Optional Maintainerr
 
 Use [maintainerr.md](maintainerr.md) and `scripts/maintainerr --help` for the
