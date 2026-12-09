@@ -2,7 +2,7 @@
 
 ## Overview
 
-[Vegapunk](https://github.com/xdadwal/vegapunk) 0.1.0 is an optional web
+[Vegapunk](https://github.com/xdadwal/vegapunk) (0.2.0 on this host) is an optional web
 interface for the host and its Docker containers, with an agent that reports
 what is going wrong and can carry out a fix the administrator approves.
 
@@ -62,6 +62,13 @@ before then. Relay it to the owner exactly as printed; do not store it.
 
 Adding an AI provider is the owner's decision: the agent reads container logs
 live and sends what it reads to that provider.
+
+Since 0.2.0 Vegapunk also answers coding agents at `/mcp`, read-only, with an
+**access token** the administrator makes under Settings > Access (shown once, at
+most ten, revocable there). A token reads findings, agent runs, fixes, chats,
+the host and containers, settings and prompts; it changes nothing. Making one is
+the owner's decision, in the browser. An agent never creates, asks for or stores
+an access token; the owner places it in the client that will use it.
 
 ## Setup
 
@@ -135,18 +142,43 @@ setup token.
 
 To upgrade, follow upstream's
 [install guide](https://github.com/xdadwal/vegapunk/blob/main/docs/install.md)
-("Upgrading"): back up the data volume, then in Vegapunk's checkout:
+("Back up" and "Upgrading"). First read the
+[changelog](https://github.com/xdadwal/vegapunk/blob/main/CHANGELOG.md) and
+compare `compose.yaml` and `scripts/setup.sh` with the running tag
+(`git fetch --tags`, then `git diff OLD_TAG NEW_TAG -- compose.yaml
+scripts/setup.sh`): a change to upstream's port mapping, mounts or reverse-proxy
+requirements needs this guide and the route reviewed before the upgrade.
+
+Then, in Vegapunk's checkout, as the user who installed it. Monitoring pauses
+for about a minute. `OLD_VERSION` is what `docker exec vegapunk python -m
+vegapunk version` prints before the upgrade:
 
 ```sh
-git pull
+VOLUME=$(docker inspect vegapunk --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}')
+docker compose stop
+(umask 077; docker run --rm -v "$VOLUME":/data:ro python:3.12-slim tar -C /data -cpf - . > ~/vegapunk-backup-OLD_VERSION-DATE.tar)
+docker compose start
+tar -tvf ~/vegapunk-backup-OLD_VERSION-DATE.tar
+git pull --ff-only
 sh scripts/setup.sh
+docker exec vegapunk python -m vegapunk version
 ```
+
+The archive must list `vegapunk.db` and `secret.key`. It holds the key that
+decrypts the saved AI provider key: keep it outside both checkouts, readable
+only by the owner (the `umask` does that), and never print or copy its
+contents. Do not overwrite an earlier archive; removing old ones is the owner's
+choice. `setup.sh` rebuilds, recreates the container, waits until it is healthy
+and, with an account present, prints no token. The database is migrated at
+start, and an older Vegapunk refuses a newer database: going back means
+checking out the old tag and restoring that archive with upstream's "Restore"
+steps, which delete the current volume and so need the owner's decision.
 
 The two git-ignored files survive the pull. Run `scripts/vegapunk status`
 afterwards: it fails if an upgrade or a hand-run Compose command has published
-the port beyond loopback or dropped the cookie setting. A change to upstream's
-port mapping or reverse-proxy requirements needs this guide and the route
-reviewed before the upgrade.
+the port beyond loopback or dropped the cookie setting. Then repeat the route
+checks under [Verification](#verification), and record the new version under
+[This host](#this-host).
 
 To stop it and keep everything, run `docker compose stop` in Vegapunk's
 checkout. Never run `docker compose down -v` or remove the `vegapunk-data`
@@ -176,6 +208,11 @@ On the real host, check separately and report each:
   page loads.
 - From outside the allowed network: HTTP and HTTPS return 403, including with
   forged `X-Forwarded-For` and `X-Real-IP` headers.
+- `/mcp` through the route: a POST without a token returns 401 from the LAN and
+  403 from outside it. The route passes the path and its `Authorization` header
+  unchanged. Every LAN client reaches Vegapunk from Nginx's address, so five
+  wrong tokens from one client pause wrong tokens from all for 15 minutes; a
+  working token is never refused.
 - The owner's account creation and sign-in, in the browser.
 
 A healthy container is not a completed account.
@@ -184,13 +221,16 @@ A healthy container is not a completed account.
 
 | Where | Contents |
 |---|---|
-| Docker volume `vegapunk_vegapunk-data` | Administrator account, settings, captured history, findings, chats, the encrypted AI provider key and `secret.key`, which decrypts it |
+| Docker volume `vegapunk_vegapunk-data` | Administrator account, settings, captured history, findings, chats, access token hashes, the encrypted AI provider key and `secret.key`, which decrypts it |
+| `~/vegapunk-backup-VERSION-DATE.tar`, mode 0600 | The whole volume as it was before an upgrade, `secret.key` included |
 | Vegapunk's checkout: `.env`, `compose.override.yaml` | The loopback port, the cookie setting, and the user and Docker group `setup.sh` recorded. No secrets |
 | `local/vegapunk-backups/` in the Ohara checkout | The Homepage `services.yaml` as it was before the card was added |
 
 The volume is outside `DATA_ROOT` and the media pool. Ohara does not back it up;
 upstream's install guide has the back up and restore commands. A backup holds
-`secret.key` beside the encrypted key, so store it like a password.
+`secret.key` beside the encrypted key, so store it like a password. The
+pre-upgrade archive is on the same disk as the volume: it allows going back to
+the earlier version, and is not an independent backup.
 
 ## Rollback
 
@@ -215,9 +255,13 @@ the data volume; deleting the volume is a separate owner decision.
   port over upstream's every-interface default, and asked for it to be exposed
   as an Ohara service. It follows the standing approval for LAN-only
   administration subdomains; public access was not requested.
-- Checkout: `~/vegapunk` of the owner's user, tag `v0.1.0` (commit `645d2ef`), Compose
+- Checkout: `~/vegapunk` of the owner's user, tag `v0.2.0` (commit `b58e50c`), Compose
   project `vegapunk`, container `vegapunk`, running as uid 1000 with the Docker
-  group 115.
+  group 115. Installed as `v0.1.0` (commit `645d2ef`).
+- 2026-12-10: upgraded from 0.1.0 to 0.2.0 at the owner's request, after the
+  owner had created the administrator account. The volume as it was under 0.1.0
+  is in `~/vegapunk-backup-0.1.0-20261210.tar`. No access token was made by an
+  agent.
 - No AI provider key or password was handled during setup. See
   [verification](verification.md) for what was checked on that date and what was
   still pending.

@@ -1970,3 +1970,44 @@ the rendered Homepage card, and the owner's account creation and sign-in. No
 administrator account existed when this was written.
 
 Rollback: [Vegapunk](vegapunk.md#rollback).
+
+### Vegapunk upgraded from 0.1.0 to 0.2.0 (2026-12-10)
+
+Owner request. Upstream's 0.2.0 (tag `v0.2.0`, commit `b58e50c`) adds read-only
+`/mcp` access with tokens made under Settings > Access, shows one temperature on
+the Host screen and fixes three agent behaviours. `compose.yaml` and
+`scripts/setup.sh` are identical in both tags, so the port mapping, mounts and
+reverse-proxy setting are unchanged.
+
+Followed [Vegapunk](vegapunk.md#existing-installations): with the container
+stopped, the data volume was archived to `~/vegapunk-backup-0.1.0-20261210.tar`
+(mode 0600, 24 MB; it lists `vegapunk.db`, `conversations.db`, `vegapunk.toml`
+and `secret.key`), then `git pull --ff-only` and `sh scripts/setup.sh` as uid
+1000. The archive was listed, not restored: a restore is untested. Docker pulled
+`python:3.12-slim` for the archive step. No password, AI provider key or access
+token was handled.
+
+Real host, verified afterwards: `python -m vegapunk version` prints 0.2.0; the
+container is healthy with no restarts, not privileged, running as `1000:1000`;
+`ss -ltn` shows only `127.0.0.1:8000`; `scripts/vegapunk status` passes and
+reports that the administrator account exists (the owner created it under
+0.1.0), so `setup.sh` printed no token; the container log has no error or
+traceback; Vegapunk's checkout is clean and its two git-ignored files are
+unchanged. The Nginx route, DNS rewrite and Homepage card were not touched.
+
+Checked from the host itself, through the route:
+
+- To 192.168.1.101: `https://vegapunk.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, `/api/health` answers, HTTP redirects with 301 to HTTPS,
+  and `/mcp` returns 401 to a POST without a token and 405 to a GET.
+- To the host's tailnet address, with forged `X-Forwarded-For` and `X-Real-IP`:
+  403 on `/` and `/mcp` over HTTPS, and 403 on HTTP.
+
+Pending: the owner's sign-in under 0.2.0 and a look at the new Access tab; an
+`/mcp` request with a real token (none exists unless the owner makes one); and
+the items still open from 2026-12-09 (a second LAN device, an outside network,
+the rendered Homepage card).
+
+Rollback: check out `v0.1.0` in `~/vegapunk` and restore the archive with
+upstream's "Restore" steps. They delete the current volume, so they need the
+owner's decision.

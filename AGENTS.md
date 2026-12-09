@@ -368,8 +368,11 @@ Guide: `docs/vegapunk.md`; command: `scripts/vegapunk`.
 - The owner creates the administrator account and enters any AI provider key in
   the browser. Never ask for, store or pass the password or the key, never
   create the account, and never approve a fix. Relay the setup token only.
+- Its read-only `/mcp` access tokens (0.2.0 and later) are made by the owner
+  under Settings > Access. Never create, ask for or store one.
 - Never remove its `vegapunk-data` volume. Ohara does not back it up; do not
-  claim a backup.
+  claim a backup. A pre-upgrade archive in the owner's home holds its
+  `secret.key`: never print, copy or delete it.
 
 ### Tailscale
 
