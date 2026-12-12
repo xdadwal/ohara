@@ -1931,5 +1931,8 @@ Repository and disposable checks only, on a local arm64 Mac:
   real network name and a dummy secret: healthy, no published port, and
   `curlimages/curl` on network `searxng` got JSON with 27 results. A changed
   `settings.yml` took effect after `docker restart`.
+- With the contact URL set, Wikipedia, Wikidata and OpenStreetMap load and each
+  answered a query for Berlin (the first two as an infobox). One earlier Wikidata
+  request timed out. Only Ahmia and Torch, which need Tor, still fail to load.
 
 Not done: deployment on the real host, and a search from Vegapunk.

@@ -59,6 +59,9 @@ class SearxngTests(unittest.TestCase):
         self.assertEqual(set(service['networks']), {'searxng'})
         self.assertEqual(model['networks']['searxng']['name'], 'searxng')
         self.assertEqual(service['user'], '977:977')
+        self.assertEqual(
+            service['environment']['SEARXNG_CONTACT_URL'], 'https://' + self.c['DOMAIN']
+        )
         self.assertEqual(service['cap_drop'], ['ALL'])
         (mount,) = service['volumes']
         self.assertEqual(mount['source'], str(ROOT / 'configs/searxng'))

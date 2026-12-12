@@ -24,6 +24,12 @@ The settings change three things from the image's defaults: JSON output is allow
 next to HTML, safe search is 1 (moderate), and the limiter is explicitly off
 because it would block API requests. The engines are the defaults.
 
+`general.contact_url` is `https://DOMAIN`, set in the Compose file through
+`SEARXNG_CONTACT_URL`. Wikipedia, Wikidata and OpenStreetMap ask automated clients
+to name their operator, and SearXNG does not load those engines without it. The
+address is sent to those sites with each request. The owner approved this for
+xdadwal.in on 2026-12-13; on another host, confirm it with that host's owner.
+
 ## Inputs
 
 `SEARXNG_SECRET` in the private `.env`: at least 32 characters, supplied by the
@@ -88,14 +94,13 @@ docker run --rm --network searxng curlimages/curl -s \
 docker port ohara-searxng-1     # prints nothing: no published port
 ```
 
-The first command prints JSON with a `results` list. A list that is empty or short
+The first command prints JSON with a `results` list. Wikipedia and Wikidata answers
+appear under `infoboxes` instead, so a client should read both. A `results` list that is empty or short
 is not a fault of the container: public engines rate-limit or block addresses, and
 the response names them under `unresponsive_engines`.
 
 The image logs an error at startup for each default engine it cannot load. Ahmia
-and Torch need Tor. Wikipedia, Wikidata and OpenStreetMap need
-`general.contact_url`, a contact address that SearXNG would send to those sites;
-it is unset until the owner chooses one.
+and Torch need Tor, so their errors are expected.
 
 ## Persistence and backup
 

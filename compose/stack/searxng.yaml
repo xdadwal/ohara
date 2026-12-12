@@ -14,6 +14,9 @@ services:
       TZ: ${TZ}
       # Read by SearXNG as server.secret_key. scripts/up refuses to start without it.
       SEARXNG_SECRET: ${SEARXNG_SECRET:-}
+      # Sent to Wikipedia, Wikidata and OpenStreetMap, whose engines need an operator
+      # contact to load (general.contact_url).
+      SEARXNG_CONTACT_URL: https://${DOMAIN}
     networks: [searxng]
     volumes:
       # Relative to this file: the repository's configs/searxng.
