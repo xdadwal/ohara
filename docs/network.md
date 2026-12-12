@@ -91,7 +91,7 @@ Unchanged by the network move and described in [stack](stack.md),
 - Host Nginx (Debian package, security floor in `scripts/lib/host.py`) is the only
   public listener, on TCP 80/443, with Certbot certificates. Every application
   backend binds to loopback. SSH is key-only on 22. There is no host firewall.
-- Compose projects: `ohara` (eleven applications), `ohara-immich`,
+- Compose projects: `ohara` (twelve applications), `ohara-immich`,
   `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`,
   `ohara-healthlog`, and the
   stopped `ohara-dns`.

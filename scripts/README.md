@@ -9,7 +9,7 @@ arguments. The guides in [`docs/`](../docs/README.md) say when to run them.
 | Command | Purpose | Guide |
 |---|---|---|
 | `setup` | Prepare a supported host: packages, storage, Nginx bootstrap. Bash, because it may have to install Python first | [operations](../docs/operations.md) |
-| `check`, `up`, `status` | Validate, start and report the eleven-application main stack | [operations](../docs/operations.md) |
+| `check`, `up`, `status` | Validate, start and report the twelve-application main stack | [operations](../docs/operations.md) |
 | `tls` | Explicit HTTPS activation and renewal setup | [operations](../docs/operations.md#public-dns-and-https) |
 | `media-setup` | Media accounts, connections, storage and quality policy | [media](../docs/media.md) |
 | `media-pool` | Guarded startup for services that need the mergerfs pool | [storage-pool](../docs/storage-pool.md) |

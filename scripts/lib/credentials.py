@@ -39,6 +39,9 @@ HEALTHLOG_KEYS = {
     'HEALTHLOG_ENCRYPTION_KEY',
     'HEALTHLOG_API_TOKEN_HMAC_KEY',
 }
+# Read by the main stack's SearXNG container only. `load` does not require it, so a
+# checkout updated before the owner adds it can still start and stop media at boot.
+SEARXNG_KEYS = {'SEARXNG_SECRET'}
 ALL_KEYS = (
     BAMBUDDY_OWNER_KEYS
     | HOMEPAGE_KEYS
@@ -51,6 +54,7 @@ ALL_KEYS = (
     | HEALTHLOG_KEYS
     | NTFY_WIDGET_KEYS
     | KUTT_KEYS
+    | SEARXNG_KEYS
 )
 DERIVED_WIDGET_KEYS = {
     'HOMEPAGE_VAR_NAVIDROME_TOKEN',
@@ -92,6 +96,13 @@ def navidrome_widget_environment(media):
     # Must match the non-secret salt in configs/homepage/services.yaml.
     token = hashlib.md5((media['NAVIDROME_PASSWORD'] + 'ohara-homepage').encode()).hexdigest()
     return {'HOMEPAGE_VAR_NAVIDROME_TOKEN': token}
+
+
+def searxng_environment(root):
+    """SearXNG's session secret when the owner has supplied it, else nothing."""
+    import config
+
+    return read(root / '.env', set(), SEARXNG_KEYS, config.KEYS | (ALL_KEYS - SEARXNG_KEYS))
 
 
 def read(path, keys, optional=frozenset(), ignored=frozenset(), *, minimum_lengths=None):
@@ -208,6 +219,7 @@ def load(root):
         | NTFY_KEYS
         | NTFY_WIDGET_KEYS
         | KUTT_KEYS
+        | SEARXNG_KEYS
         | BAMBUDDY_OWNER_KEYS,
         minimum_lengths={key: 1 for key in MEDIA_PASSWORD_KEYS},
     )

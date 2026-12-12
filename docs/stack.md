@@ -1,7 +1,7 @@
 # Current Ohara stack
 
 This is the implemented repository configuration, not a claim that a production
-server is deployed or publicly reachable. Eleven applications run in the main Docker Compose project,
+server is deployed or publicly reachable. Twelve applications run in the main Docker Compose project,
 with optional AdGuard Home in the separate `ohara-dns` project.
 Nginx and Certbot run on the Linux host. Public DNS is managed at GoDaddy.
 For this host's routers, addresses and DNS path, see [network architecture](network.md).
@@ -22,6 +22,7 @@ persistent read-only overlay; see [theme operations](jellyfin-theme.md).
 | Bazarr | Movie/series subtitles | Private loopback 6767 |
 | Prowlarr | Indexers and sync to Radarr/Sonarr/Lidarr | Private loopback 9696 |
 | qBittorrent | Downloads | Private loopback 8081 |
+| SearXNG | Web search API for other containers | No host port or hostname; `http://searxng:8080` on the Docker network `searxng` ([searxng](searxng.md)) |
 | Nginx (host) | Public HTTPS reverse proxy | TCP 80/443 |
 | Immich (optional separate project) | Personal photos/videos; no ML | immich.xdadwal.in; loopback 2283 |
 | Bambuddy (optional separate project) | A1 mini management; native password login | bambuddy.xdadwal.in; loopback 8008 |

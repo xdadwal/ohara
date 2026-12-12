@@ -16,6 +16,7 @@ def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     c = config.load(ROOT / '.env')
     runtime.check(c, ROOT)
+    runtime.require_full_stack_inputs(ROOT)
     runtime.compose(c, ROOT, ['up', '-d', '--wait', '--wait-timeout', '180'], timeout=900)
     print(
         'Local stack started. Complete account setup through SSH forwarding before public activation.'

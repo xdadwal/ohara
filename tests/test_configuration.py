@@ -73,7 +73,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_all_images_include_immutable_lidarr_and_bazarr_pins(self):
         images = config.images(ROOT / 'versions/stack.env')
-        self.assertEqual(len(images), 11)
+        self.assertEqual(len(images), 12)
         self.assertNotIn('ADGUARD_IMAGE', images)
         import adguard
 

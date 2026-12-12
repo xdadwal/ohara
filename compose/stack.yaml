@@ -1,4 +1,4 @@
-# The eleven-application main stack: one project, one file per group of services that
+# The twelve-application main stack: one project, one file per group of services that
 # call each other. Operate it with scripts/check, scripts/up and scripts/status, which
 # supply validated values; never run Compose here directly.
 name: ohara
@@ -15,4 +15,6 @@ include:
   - path: compose/stack/homepage.yaml
     env_file: /dev/null
   - path: compose/stack/speedtest.yaml
+    env_file: /dev/null
+  - path: compose/stack/searxng.yaml
     env_file: /dev/null

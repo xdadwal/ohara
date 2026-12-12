@@ -107,8 +107,8 @@ Facts and owner decisions about the one deployed server. They are not defaults
 for another host.
 
 - Active applications: Seerr (Jellyseerr's successor), OpenSpeedTest, Homepage,
-  Jellyfin, Radarr, Sonarr, Prowlarr, Lidarr, Bazarr, Navidrome, and qBittorrent
-  (eleven applications). Nginx and Certbot run on the host. Domain: xdadwal.in.
+  Jellyfin, Radarr, Sonarr, Prowlarr, Lidarr, Bazarr, Navidrome, qBittorrent and
+  SearXNG (twelve applications). Nginx and Certbot run on the host. Domain: xdadwal.in.
 - Homepage serves `HOMEPAGE_HOST` (ohara.xdadwal.in on this host) with password
   login; the separate portfolio service serves the apex.
 - Public DNS records are managed at GoDaddy.
@@ -206,6 +206,16 @@ Guide: `docs/lan-services.md`; command: `scripts/lan-proxy`.
 - Lidarr (8686) and Bazarr (6767) stay private, without public admin access.
 - LAN-only administration subdomains for these and the other internal services
   are explicitly approved.
+
+### SearXNG
+
+Guide: `docs/searxng.md`.
+
+- Web search for other containers (Vegapunk's agent), part of the main stack. It
+  has no login and no rate limit: never give it a host port, an Nginx route, a
+  Homepage card or a second network, and put no other Ohara service on the
+  `searxng` network.
+- `SEARXNG_SECRET` is owner-supplied and reaches only this container.
 
 ### Media storage pool
 

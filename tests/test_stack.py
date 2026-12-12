@@ -55,13 +55,16 @@ class StackTests(unittest.TestCase):
             root = Path(directory).resolve()
             c['DATA_ROOT'] = str(root / 'data')
             c['MEDIA_ROOT'] = str(root / 'media')
-            expected = json.loads(runtime.compose(c, ROOT, arguments, capture=True))
+            expected = json.loads(
+                runtime.compose(c, ROOT, arguments, capture=True).replace(str(root), str(ROOT))
+            )
             copy_deployment(root, 'compose/stack.yaml', 'versions/stack.env')
             for folder in ('', 'compose', 'compose/stack'):
                 (root / folder / '.env').write_text('TZ=Leaked/Zone\nSEERR_LAN_ONLY=true\n')
             rendered = runtime.compose(c, root, arguments, capture=True)
         self.assertNotIn('Leaked/Zone', rendered)
-        self.assertEqual(json.loads(rendered), expected)
+        # Repository files mounted into containers follow the checkout they are read from.
+        self.assertEqual(json.loads(rendered.replace(str(root), str(ROOT))), expected)
 
     def test_normalized_ports(self):
         c = config.load(ROOT / '.env.example')
@@ -85,6 +88,7 @@ class StackTests(unittest.TestCase):
                 'bazarr',
                 'prowlarr',
                 'qbittorrent',
+                'searxng',
             },
         )
         model['services']['seerr']['ports'][0]['host_ip'] = '0.0.0.0'

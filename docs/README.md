@@ -35,6 +35,7 @@ the root [README](../README.md). Commands are listed in
 | Photos | [immich](immich.md), [immich-google-oauth](immich-google-oauth.md), [immich-next](immich-next.md) (this host's status and follow-up work) |
 | 3D printing | [bambuddy](bambuddy.md), [orcaslicer](orcaslicer.md) |
 | Notifications | [ntfy](ntfy.md), [alerts](alerts.md) |
+| Search for other containers | [searxng](searxng.md) |
 | Maintenance | [maintainerr](maintainerr.md) |
 | Health | [healthlog](healthlog.md) |
 

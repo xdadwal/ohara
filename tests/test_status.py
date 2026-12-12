@@ -24,6 +24,7 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         rows = [{'Service': s, 'State': 'running', 'Health': 'healthy'} for s in services]
 
@@ -62,8 +63,10 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         rows = [{'Service': s, 'State': 'running'} for s in services]
+        rows[-1]['Health'] = 'healthy'  # searxng has no host port to probe
         visited = []
 
         def endpoint(request, timeout):
@@ -101,6 +104,7 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         for missing in ['lidarr', 'bazarr', 'navidrome']:
             rows = [{'Service': s, 'State': 'running'} for s in services if s != missing]

@@ -7,7 +7,7 @@
 > rest of this page remains the procedure for a fresh or other target.
 
 AdGuard is optional and runs in the separate `ohara-dns` Compose project defined
-by `compose/adguard.yaml`. Starting it does not restart the eleven application
+by `compose/adguard.yaml`. Starting it does not restart the twelve application
 containers. Public DNS stays at GoDaddy and host Nginx continues serving HTTPS.
 There is no Unbound dependency. Router DHCP remains enabled; AdGuard DHCP is off.
 
@@ -36,7 +36,7 @@ Commands resolve their checkout directory themselves. `check` validates the
 optional Compose model and LAN settings; it does not establish DNS availability.
 `status` checks the authenticated API and the application's reported DNS state;
 perform the direct DNS checks below separately. Normal `scripts/check`, `up`
-and `status` continue managing the eleven applications, not this optional project.
+and `status` continue managing the twelve applications, not this optional project.
 
 The official digest-pinned image runs as RUN_UID/RUN_GID, without host networking,
 Docker socket or privileged mode. Its executable carries file capabilities and

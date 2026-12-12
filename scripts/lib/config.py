@@ -67,6 +67,7 @@ IMAGES = {
     'LIDARR_IMAGE',
     'BAZARR_IMAGE',
     'NAVIDROME_IMAGE',
+    'SEARXNG_IMAGE',
 }
 
 # Settings that each name one hostname the main Nginx routes serve.

@@ -1918,3 +1918,18 @@ Networking, Images & Videos, Personal, Arr inside the container, and Homepage
 logged no errors without a restart. `tests/verify.sh` passed. Rendered layout
 confirmed by the owner after a browser refresh: pending. Rollback: copy the two
 saved files back to `/ohara/homepage/`.
+
+### SearXNG added to the main stack (2026-12-13)
+
+Repository and disposable checks only, on a local arm64 Mac:
+
+- The unit tests pass except `test_orcaslicer`'s static check, which refuses any
+  machine that is not x86-64 and fails the same way without this change.
+- `tests/smoke.py` passed with all twelve pinned images: the JSON API answers a
+  container on the search network and is unreachable from the main network.
+- SearXNG alone, started through `runtime.compose` in a disposable project with the
+  real network name and a dummy secret: healthy, no published port, and
+  `curlimages/curl` on network `searxng` got JSON with 27 results. A changed
+  `settings.yml` took effect after `docker restart`.
+
+Not done: deployment on the real host, and a search from Vegapunk.

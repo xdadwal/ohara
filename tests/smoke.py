@@ -49,6 +49,32 @@ def request(port, hostname, path='/', method='GET', body=None, headers=None, tls
         connection.close()
 
 
+def check_searxng(docker, identifier):
+    """Its API answers a container on its own network, and nothing on the main one."""
+    print('Checking the container-only search API...', flush=True)
+    client = config.images(ROOT / 'versions/stack.env')['SEARXNG_IMAGE']
+
+    def fetch(network, path):
+        return subprocess.run(
+            docker
+            + ['run', '--rm', '--network', network, '--entrypoint', 'wget', client]
+            + ['-q', '-T', '20', '-O', '-', 'http://searxng:8080' + path],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    # Upstream engines may refuse a CI address, so require the JSON shape, not hits.
+    answer = fetch(identifier + '-searxng', '/search?q=jellyfin&format=json')
+    assert answer.returncode == 0, 'SearXNG JSON API failed on its own network'
+    assert isinstance(json.loads(answer.stdout)['results'], list)
+    settings = json.loads(fetch(identifier + '-searxng', '/config').stdout)
+    assert settings['safe_search'] == 1 and not settings['limiter']['enabled']
+    assert fetch(identifier + '_default', '/healthz').returncode != 0, (
+        'SearXNG must not be reachable from the main network'
+    )
+
+
 def main():
     docker = runtime.docker_prefix()
     identifier = 'ohara-smoke-' + uuid.uuid4().hex[:10]
@@ -95,7 +121,8 @@ def main():
                     ('navidrome', 4533),
                 ]
             )
-            + '\n'
+            # The real network has a fixed name; never join or remove it from a test.
+            + f'\nnetworks:\n  searxng:\n    name: {identifier}-searxng\n'
         )
 
         def compose(args, capture=False, timeout=120):
@@ -167,6 +194,7 @@ def main():
                     if time.monotonic() > deadline:
                         raise AssertionError(f'{name}: HTTP did not become ready')
                     time.sleep(1)
+            check_searxng(docker, identifier)
             print('Connecting media accounts and APIs...', flush=True)
             urls = {name: f'http://127.0.0.1:{value}' for name, value in ports.items()}
             media.connect(c, root, 'smoke@example.com', urls)
@@ -591,7 +619,7 @@ def main():
             ).stdout
             assert failed_path not in diagnostic, 'Nginx logged music-client URL credentials'
             print(
-                'PASS: eleven apps, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
+                'PASS: twelve apps, container-only search API, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
                 flush=True,
             )
         finally:

@@ -17,6 +17,8 @@ def main():
     parser.add_argument('--static', action='store_true', help='skip private files/storage')
     args = parser.parse_args()
     runtime.check(config.load(ROOT / '.env'), ROOT, static=args.static)
+    if not args.static:
+        runtime.require_full_stack_inputs(ROOT)
 
 
 if __name__ == '__main__':

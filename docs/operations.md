@@ -78,6 +78,7 @@ install or enroll it automatically. Public HTTPS remains on the existing network
 - `scripts/check`: also require the local private files and persistent directories.
 - `scripts/up`: validate, then start the local Compose project with a bounded wait.
 - `scripts/status`: bounded container and HTTP checks, nonzero if a service is down.
+  SearXNG has no host port, so its container health is reported instead.
   It does not certify media integration, external access, DNS, or user permissions.
 
 Commands locate the checkout themselves and work from another current directory.
