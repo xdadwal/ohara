@@ -2074,3 +2074,28 @@ Checked from the host itself, through the route:
 Pending: a search from a browser on a second LAN device, a request from a network
 outside the LAN, and a search from Vegapunk, which is not connected to the
 network. Rollback: [SearXNG](searxng.md#rollback).
+
+### SearXNG opened to this host's containers (2026-12-13)
+
+Owner request: containers and other LAN machines should reach SearXNG without
+joining a Docker network, because a later cluster node could not join one. The
+route `searxng.xdadwal.in` now has its own allowlist, `$ohara_search_allowed`
+(the LAN plus `172.16.0.0/12`), and its own port-80 redirect; `scripts/check` no
+longer restricts which services share a network with SearXNG. No other route
+changed.
+
+Before the change, on the real host: a container on the default bridge and one on
+`ohara_default` both resolved the name to 192.168.1.101 and got 403.
+
+Repository and disposable checks: `tests/verify.sh` and
+`python3 tests/smoke_lan_proxy.py` pass. The new baseline, run in a disposable
+Nginx container on the default bridge and requested from a second container
+(source `172.17.0.x`): SearXNG returns 200 on HTTPS and 301 on HTTP, also with a
+forged `X-Forwarded-For`; `radarr`, `vegapunk` and `health` return 403 on both.
+
+Pending on the real host: `sudo scripts/lan-proxy --apply` from this checkout,
+then, from the host, `docker run --rm curlimages/curl -s -o /dev/null -w
+'%{http_code}\n' https://searxng.xdadwal.in/` (expect 200) and the same for
+`https://radarr.xdadwal.in/` (expect 403), and the outside-source check from the
+entry above. Rollback: restore the previous file from `/var/backups/ohara/`,
+then `sudo nginx -t` and reload Nginx.

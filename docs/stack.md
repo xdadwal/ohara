@@ -22,7 +22,7 @@ persistent read-only overlay; see [theme operations](jellyfin-theme.md).
 | Bazarr | Movie/series subtitles | Private loopback 6767 |
 | Prowlarr | Indexers and sync to Radarr/Sonarr/Lidarr | Private loopback 9696 |
 | qBittorrent | Downloads | Private loopback 8081 |
-| SearXNG | Web search for other containers and LAN browsers; no login | `http://searxng:8080` on the Docker network `searxng`; LAN-only searxng.xdadwal.in; loopback 8082 ([searxng](searxng.md)) |
+| SearXNG | Web search for containers and LAN machines; no login | searxng.xdadwal.in for the LAN and this host's containers; loopback 8082 ([searxng](searxng.md)) |
 | Nginx (host) | Public HTTPS reverse proxy | TCP 80/443 |
 | Immich (optional separate project) | Personal photos/videos; no ML | immich.xdadwal.in; loopback 2283 |
 | Bambuddy (optional separate project) | A1 mini management; native password login | bambuddy.xdadwal.in; loopback 8008 |

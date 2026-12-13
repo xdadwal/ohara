@@ -53,7 +53,8 @@ other LAN routes retain their existing restrictions.
   the LAN-only `health.xdadwal.in` route for [HealthLog](../../../docs/healthlog.md),
   since 2026-12-09 the LAN-only `vegapunk.xdadwal.in` route for
   [Vegapunk](../../../docs/vegapunk.md), and since 2026-12-13
-  `searxng.xdadwal.in` for [SearXNG](../../../docs/searxng.md).
+  `searxng.xdadwal.in` for [SearXNG](../../../docs/searxng.md), which alone also
+  accepts this host's containers (`$ohara_search_allowed`).
   Eight LAN-only administration
   HTTPS routes with source-address restrictions and loopback backends. Apply with
   `sudo scripts/lan-proxy --apply` after review; see [LAN services](../../../docs/lan-services.md).

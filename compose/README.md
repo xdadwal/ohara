@@ -15,7 +15,7 @@ its own.
 | `stack/navidrome.yaml` | `ohara` | Navidrome | Reads the music library; calls no service |
 | `stack/homepage.yaml` | `ohara` | Homepage | Widgets read other applications, but it runs without them |
 | `stack/speedtest.yaml` | `ohara` | OpenSpeedTest | Calls no service |
-| `stack/searxng.yaml` | `ohara` | SearXNG | Serves containers of other projects, on its own `searxng` network |
+| `stack/searxng.yaml` | `ohara` | SearXNG | Calls no service; clients reach it through the host's Nginx route |
 | `immich.yaml` | `ohara-immich` | Immich server, PostgreSQL, Redis | The server needs both |
 | `adguard.yaml` | `ohara-dns` | AdGuard Home | Calls no service |
 | `ntfy.yaml` | `ohara-ntfy` | ntfy | Calls no service |

@@ -50,8 +50,8 @@ def request(port, hostname, path='/', method='GET', body=None, headers=None, tls
 
 
 def check_searxng(docker, identifier):
-    """Its API answers a container on its own network, and nothing on the main one."""
-    print('Checking the search API and its network...', flush=True)
+    """Its API answers a container on its own network with the configured settings."""
+    print('Checking the search API...', flush=True)
     client = config.images(ROOT / 'versions/stack.env')['SEARXNG_IMAGE']
 
     def fetch(network, path):
@@ -70,9 +70,6 @@ def check_searxng(docker, identifier):
     assert isinstance(json.loads(answer.stdout)['results'], list)
     settings = json.loads(fetch(identifier + '-searxng', '/config').stdout)
     assert settings['safe_search'] == 1 and not settings['limiter']['enabled']
-    assert fetch(identifier + '_default', '/healthz').returncode != 0, (
-        'SearXNG must not be reachable from the main network'
-    )
 
 
 def main():
@@ -621,7 +618,7 @@ def main():
             ).stdout
             assert failed_path not in diagnostic, 'Nginx logged music-client URL credentials'
             print(
-                'PASS: twelve apps, search API isolated from the main network, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
+                'PASS: twelve apps, search API on its network, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
                 flush=True,
             )
         finally:
