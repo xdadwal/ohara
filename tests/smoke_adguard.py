@@ -144,6 +144,7 @@ def main():
                     'bazarr',
                     'maintainerr',
                     'health',
+                    'vegapunk',
                     'searxng',
                     'bambuddy',
                 ):

@@ -38,6 +38,7 @@ the root [README](../README.md). Commands are listed in
 | Web search | [searxng](searxng.md) |
 | Maintenance | [maintainerr](maintainerr.md) |
 | Health | [healthlog](healthlog.md) |
+| Host and containers | [vegapunk](vegapunk.md) (installed from its own repository; Ohara adds the LAN route, DNS name and Homepage card) |
 
 ## Records
 
