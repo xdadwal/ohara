@@ -28,7 +28,7 @@
     "TagsHideOnHover": true,
     "ShowRatingInPlayer": false,
     "GenreTagsEnabled": true,
-    "JellyseerrShowAdvanced": true,
+    "JellyseerrShowAdvanced": false,
     "LetterboxdEnabled": true,
     "AutoSeasonRequestEnabled": true,
     "AutoSeasonRequestRequireAllWatched": true,
