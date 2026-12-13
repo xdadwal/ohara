@@ -79,7 +79,8 @@ LAN device -> ISP router (192.168.1.1)
   `example.org` once a minute; its ordinary lookups go through the ISP router.
 - Because the ISP router forwards for every device, AdGuard sees one client
   (192.168.1.1) and has no per-device statistics.
-- The bundled AdGuard project on the server is stopped; see
+- The bundled AdGuard project on the server is retired (stopped 2026-11-24, its
+  container, network and image removed 2026-12-13); see
   [adguard.md](adguard.md), "This host". The server's alert monitor probes the
   external one through `DNS_IP` in the private `.env`.
 
@@ -93,8 +94,8 @@ Unchanged by the network move and described in [stack](stack.md),
   backend binds to loopback. SSH is key-only on 22. There is no host firewall.
 - Compose projects: `ohara` (twelve applications), `ohara-immich`,
   `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`,
-  `ohara-healthlog`, and the
-  stopped `ohara-dns`. Vegapunk's own project `vegapunk` runs from its own
+  `ohara-healthlog`. The bundled `ohara-dns` project no longer exists here.
+  Vegapunk's own project `vegapunk` runs from its own
   checkout, outside this repository ([vegapunk](vegapunk.md)).
 - Media lives on the mergerfs pool at `/ohara/mnt` over an internal directory and
   two USB drives; see

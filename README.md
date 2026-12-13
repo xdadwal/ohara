@@ -33,7 +33,7 @@ media settings on another machine, or to migrate private state safely.
 | HealthLog (optional separate project) | Family health record; LAN-only | health.xdadwal.in; loopback 3020 |
 | Vegapunk (optional, installed from its own repository) | Host and container web interface with an agent; LAN-only | vegapunk.xdadwal.in; loopback 8000 |
 | ntfy (optional separate project) | Authenticated phone notifications and host alerts | ntfy.xdadwal.in; loopback 2586 |
-| AdGuard Home (optional separate project) | LAN DNS, filtering and local domain rewrites | LAN TCP/UDP 53; private dashboard 3003 (stopped on the xdadwal.in host, which uses a separate device) |
+| AdGuard Home (optional separate project) | LAN DNS, filtering and local domain rewrites | LAN TCP/UDP 53; private dashboard 3003 (retired on the xdadwal.in host, which uses a separate device) |
 
 The dashboard runs [Homepage](https://github.com/gethomepage/homepage), with links to
 Jellyfin, Navidrome, Seerr, and OpenSpeedTest, plus native media, resource, clock and weather

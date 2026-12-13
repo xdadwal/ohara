@@ -120,8 +120,9 @@ for another host.
   "Optional host hardening" in `docs/agent-setup.md`. Do not re-enable password
   login or those services, and never install the SSH policy elsewhere before every
   owner device has a verified key.
-- LAN DNS: since 2026-11-24 the bundled AdGuard is stopped on this host by owner
-  decision, and DNS runs on the owner's separate OpenWrt device; see "AdGuard and
+- LAN DNS: the bundled AdGuard is retired on this host by owner decision (stopped
+  2026-11-24; its container, network and image removed 2026-12-13; its data kept
+  in `DATA_ROOT/adguard`), and DNS runs on the owner's separate OpenWrt device; see "AdGuard and
   LAN DNS" below. Read `docs/network.md` first for the topology, DNS path, OpenWrt
   configuration and open items.
 - Seerr: on this host the owner also made the Seerr site LAN-only (2026-11-18) and
@@ -323,8 +324,8 @@ Guides: `docs/adguard.md`, `docs/network.md`; command: `scripts/adguard`.
   the alert DNS probe and the Homepage widget use that device (`ADGUARD_PASSWORD`
   is its login), the LAN route https://adguard.DOMAIN proxies to it, and
   `scripts/adguard up`/`upstreams` refuse to run.
-- Do not restart the bundled project or change that device without an owner
-  decision.
+- Do not start the bundled project again, delete its kept data or change that
+  device without an owner decision.
 
 ### Maintainerr
 

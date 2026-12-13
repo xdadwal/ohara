@@ -27,7 +27,7 @@ persistent read-only overlay; see [theme operations](jellyfin-theme.md).
 | Immich (optional separate project) | Personal photos/videos; no ML | immich.xdadwal.in; loopback 2283 |
 | Bambuddy (optional separate project) | A1 mini management; native password login | bambuddy.xdadwal.in; loopback 8008 |
 | Vegapunk (optional, own repository) | Host and container web interface with an agent; native login | vegapunk.xdadwal.in, LAN-only; loopback 8000 |
-| AdGuard Home (optional) | LAN DNS, filtering, domain rewrites | Reserved LAN IPv4 TCP/UDP 53; loopback dashboard 3003. Stopped on this host since 2026-11-24; DNS runs on a separate device ([network](network.md)) |
+| AdGuard Home (optional) | LAN DNS, filtering, domain rewrites | Reserved LAN IPv4 TCP/UDP 53; loopback dashboard 3003. Retired on this host (stopped 2026-11-24, removed 2026-12-13); DNS runs on a separate device ([network](network.md)) |
 | Tailscale (optional host client) | Private remote OpenSSH; separate enrollment | Tailnet SSH port only via operator network policy |
 | Certbot (host) | Certificates and renewal | Host service/timer |
 | ntfy (optional separate project) | Private notification topics and host alerts | ntfy.xdadwal.in; loopback 2586 |
