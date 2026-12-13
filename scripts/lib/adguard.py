@@ -81,6 +81,7 @@ def initial_config(c, password_hash):
                 'maintainerr',
                 'health',
                 'vegapunk',
+                'searxng',
                 'bambuddy',
                 'ntfy',
             )

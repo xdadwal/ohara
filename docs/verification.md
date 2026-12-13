@@ -2011,3 +2011,27 @@ the rendered Homepage card).
 Rollback: check out `v0.1.0` in `~/vegapunk` and restore the archive with
 upstream's "Restore" steps. They delete the current volume, so they need the
 owner's decision.
+### SearXNG added to the main stack (2026-12-13)
+
+Repository and disposable checks only, on a local arm64 Mac:
+
+- The unit tests pass except `test_orcaslicer`'s static check, which refuses any
+  machine that is not x86-64 and fails the same way without this change.
+- `tests/smoke.py` passed with all twelve pinned images: the JSON API answers a
+  container on the search network and is unreachable from the main network.
+- SearXNG alone, started through `runtime.compose` in a disposable project with the
+  real network name and a dummy secret: healthy, no published port (before LAN access was added), and
+  `curlimages/curl` on network `searxng` got JSON with 27 results. A changed
+  `settings.yml` took effect after `docker restart`.
+- With the contact URL set, Wikipedia, Wikidata and OpenStreetMap load and each
+  answered a query for Berlin (the first two as an infobox). One earlier Wikidata
+  request timed out. Only Ahmia and Torch, which need Tor, still fail to load.
+
+- LAN browser access, added the same day: `tests/smoke_lan_proxy.py` passes with the
+  `searxng.xdadwal.in` route (allowed source 200, others 403, also with forged
+  headers); `tests/smoke_adguard.py` resolves the seeded name over UDP and TCP;
+  `tests/smoke.py` passes with the loopback port. With the proxy's headers the page
+  and a search return 200, and its own links use the HTTPS hostname.
+
+Not done: deployment on the real host, its Nginx route and DNS rewrite
+(`scripts/searxng dns` is covered only by a unit test), and a search from Vegapunk.

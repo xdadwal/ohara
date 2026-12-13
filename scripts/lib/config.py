@@ -67,6 +67,7 @@ IMAGES = {
     'LIDARR_IMAGE',
     'BAZARR_IMAGE',
     'NAVIDROME_IMAGE',
+    'SEARXNG_IMAGE',
 }
 
 # Settings that each name one hostname the main Nginx routes serve.
@@ -180,6 +181,7 @@ def load(path):
         6767,
         7878,
         8081,
+        8082,
         8096,
         8686,
         8888,

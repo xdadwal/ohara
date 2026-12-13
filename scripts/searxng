@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Add SearXNG's LAN DNS name; the container itself belongs to scripts/up."""
+
+import argparse
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/lib'))
+import cli
+import config
+import searxng
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['dns'])
+    parser.parse_args()
+    searxng.dns(config.load(ROOT / '.env'), ROOT)
+
+
+if __name__ == '__main__':
+    cli.run(main, 'Ohara SearXNG')

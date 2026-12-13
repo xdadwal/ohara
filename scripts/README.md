@@ -9,7 +9,7 @@ arguments. The guides in [`docs/`](../docs/README.md) say when to run them.
 | Command | Purpose | Guide |
 |---|---|---|
 | `setup` | Prepare a supported host: packages, storage, Nginx bootstrap. Bash, because it may have to install Python first | [operations](../docs/operations.md) |
-| `check`, `up`, `status` | Validate, start and report the eleven-application main stack | [operations](../docs/operations.md) |
+| `check`, `up`, `status` | Validate, start and report the twelve-application main stack | [operations](../docs/operations.md) |
 | `tls` | Explicit HTTPS activation and renewal setup | [operations](../docs/operations.md#public-dns-and-https) |
 | `media-setup` | Media accounts, connections, storage and quality policy | [media](../docs/media.md) |
 | `media-pool` | Guarded startup for services that need the mergerfs pool | [storage-pool](../docs/storage-pool.md) |
@@ -25,6 +25,7 @@ arguments. The guides in [`docs/`](../docs/README.md) say when to run them.
 | `maintainerr` | Optional LAN-only media maintenance | [maintainerr](../docs/maintainerr.md) |
 | `healthlog` | Optional LAN-only family health record | [healthlog](../docs/healthlog.md) |
 | `vegapunk` | Check an installed Vegapunk and add its Homepage card and LAN DNS name; it is run from its own repository | [vegapunk](../docs/vegapunk.md) |
+| `searxng` | LAN DNS name of the main stack's search service | [searxng](../docs/searxng.md) |
 | `tailscale` | Optional host client for remote SSH | [tailscale](../docs/tailscale.md) |
 
 ## How a command is built
@@ -73,7 +74,7 @@ Modules import each other by bare name (`import config`).
 |---|---|
 | Shared plumbing | `cli` (entry-point error handling), `config` (strict `.env` settings, image pins, `HOST_KEYS`), `credentials` (private values: `load`, `read_env`), `runtime` (subprocess, main-stack and project Compose runners, service table), `host` (packages, directories, preflight), `bootstrap` (behind `scripts/setup`) |
 | Nginx and TLS | `proxy` (main routes, HTTP-01), `dns_tls` and `dns_godaddy` (DNS-01), `nginx_site` (install one site file with rollback), `lan_proxy`, `immich_proxy`, `bambuddy_proxy`, `ntfy_proxy` |
-| Main stack | `media`, `media_profile`, `media_quality`, `navidrome`, `bazarr`, `media_pool`, `homepage_services` (edit the live Homepage `services.yaml`), `credential_migration` |
+| Main stack | `media`, `media_profile`, `media_quality`, `navidrome`, `bazarr`, `searxng`, `media_pool`, `homepage_services` (edit the live Homepage `services.yaml`), `credential_migration` |
 | Jellyfin add-ons | `jellyfin_theme`, `jellyfin_enhanced`, `jellyfin_letterboxd` |
 | Optional projects | `adguard`, `immich`, `immich_oauth`, `bambuddy`, `orcaslicer`, `ntfy`, `maintainerr`, `healthlog`, `vegapunk`, `tailscale` |
 | Installed workers | `alerts`, `storage_watchdog`, `dns_godaddy` |

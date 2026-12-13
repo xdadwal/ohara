@@ -51,8 +51,9 @@ other LAN routes retain their existing restrictions.
   rollback. Other LAN hosts retain their source guards.
 - `ohara-lan.conf`: separately approved on 2026-10-22; since 2026-12-01 it also carries
   the LAN-only `health.xdadwal.in` route for [HealthLog](../../../docs/healthlog.md),
-  and since 2026-12-09 the LAN-only `vegapunk.xdadwal.in` route for
-  [Vegapunk](../../../docs/vegapunk.md).
+  since 2026-12-09 the LAN-only `vegapunk.xdadwal.in` route for
+  [Vegapunk](../../../docs/vegapunk.md), and since 2026-12-13
+  `searxng.xdadwal.in` for [SearXNG](../../../docs/searxng.md).
   Eight LAN-only administration
   HTTPS routes with source-address restrictions and loopback backends. Apply with
   `sudo scripts/lan-proxy --apply` after review; see [LAN services](../../../docs/lan-services.md).

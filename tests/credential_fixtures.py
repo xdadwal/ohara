@@ -10,7 +10,9 @@ import credentials
 def write(root):
     local = root / 'local'
     local.mkdir(mode=0o700, exist_ok=True)
-    files = [('.env', credentials.HOMEPAGE_KEYS | credentials.MEDIA_KEYS)]
+    files = [
+        ('.env', credentials.HOMEPAGE_KEYS | credentials.MEDIA_KEYS | credentials.SEARXNG_KEYS)
+    ]
     for name, keys in files:
         text = ''
         for index, key in enumerate(sorted(keys)):

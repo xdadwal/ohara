@@ -1,0 +1,44 @@
+# Main stack: SearXNG web search. Containers on the `searxng` network reach it at
+# http://searxng:8080; browsers on the LAN through the host's LAN-only Nginx route.
+# It has no login, so never publish it. Included by ../stack.yaml; see docs/searxng.md.
+services:
+  searxng:
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    image: ${SEARXNG_IMAGE:?Run scripts/check}
+    # The image's own account (977:977). Starting as root would chown the configuration.
+    user: "977:977"
+    environment:
+      TZ: ${TZ}
+      # Read by SearXNG as server.secret_key. scripts/up refuses to start without it.
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-}
+      # Sent to Wikipedia, Wikidata and OpenStreetMap, whose engines need an operator
+      # contact to load (general.contact_url).
+      SEARXNG_CONTACT_URL: https://${DOMAIN}
+    ports: ["127.0.0.1:8082:8080"]
+    networks: [searxng]
+    volumes:
+      # Relative to this file: the repository's configs/searxng.
+      - type: bind
+        source: ../../configs/searxng
+        target: /etc/searxng
+        read_only: true
+        bind: {create_host_path: false}
+    # Disposable caches only; nothing needs to survive a restart.
+    tmpfs: ["/var/cache/searxng:uid=977,gid=977"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, wget, --quiet, --tries=1, --spider, http://127.0.0.1:8080/healthz]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+
+networks:
+  # Fixed name, without the project prefix, so other Compose projects can join it as
+  # an external network. SearXNG is on no other network.
+  searxng:
+    name: searxng

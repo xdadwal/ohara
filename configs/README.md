@@ -1,7 +1,7 @@
 # Configuration templates and baselines
 
 Everything here is non-secret. Private values live only in the root `.env`
-([credentials](../docs/credentials.md)). Three kinds of file sit side by side,
+([credentials](../docs/credentials.md)). The kinds of file below sit side by side,
 and they are edited differently:
 
 - **Seed**: copied to the host once, then owned by the owner. Changing the seed
@@ -18,6 +18,7 @@ and they are edited differently:
 | `jellyfin/enhanced-qol.json` | Reviewed plugin profile, applied through the API | `scripts/jellyfin-enhanced` | [jellyfin-enhanced](../docs/jellyfin-enhanced.md) |
 | `jellyfin/letterboxd-sync.json` | Reviewed plugin release and checksum | `scripts/jellyfin-letterboxd` | [jellyfin-letterboxd](../docs/jellyfin-letterboxd.md) |
 | `media/ohara.json` | Indexer and renaming profile, applied through the APIs | `scripts/media-setup --profile ohara` | [media](../docs/media.md) |
+| `searxng/settings.yml` | Mounted read-only into the container; a change applies when it restarts | `scripts/up` | [searxng](../docs/searxng.md) |
 | `nginx/*.template`, `nginx/proxy-headers.conf` | Rendered into `/etc/nginx/conf.d` | `scripts/setup`, `scripts/tls`, `scripts/immich-proxy`, `scripts/ntfy-proxy` | [operations](../docs/operations.md) |
 | `nginx/deployed/` | Installed copy of this host's `/etc/nginx/conf.d` | `scripts/lan-proxy`, `scripts/bambuddy-proxy`; see its [README](nginx/deployed/README.md) | [lan-services](../docs/lan-services.md) |
 | `systemd/` | Installed copy of the alert and storage-watchdog units | `scripts/ntfy install-alerts`, `scripts/storage-watchdog install` | [alerts](../docs/alerts.md), [storage-pool](../docs/storage-pool.md) |

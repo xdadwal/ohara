@@ -57,7 +57,8 @@ LAN device -> ISP router (192.168.1.1)
   `bazarr`, `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
   `prowlarr`, `qbittorrent`, `radarr`, `seerr`, `sonarr`, `speed`, `tv` and
   `vegapunk` (added 2026-12-09) under the domain. They serve
-  [LAN-only routes](lan-services.md) live in that AdGuard.
+  [LAN-only routes](lan-services.md) live in that AdGuard. A twentieth,
+  `searxng`, is pending: `scripts/searxng dns` adds it ([searxng.md](searxng.md)).
   The `kutt` rewrite was deleted on 2026-11-26 by owner request, after Kutt was
   retired.
 - No third-party resolver answers lookups. Unbound has no forwarders and speaks
@@ -91,7 +92,7 @@ Unchanged by the network move and described in [stack](stack.md),
 - Host Nginx (Debian package, security floor in `scripts/lib/host.py`) is the only
   public listener, on TCP 80/443, with Certbot certificates. Every application
   backend binds to loopback. SSH is key-only on 22. There is no host firewall.
-- Compose projects: `ohara` (eleven applications), `ohara-immich`,
+- Compose projects: `ohara` (twelve applications), `ohara-immich`,
   `ohara-ntfy`, `ohara-bambuddy`, `ohara-orcaslicer`, `ohara-maintainerr`,
   `ohara-healthlog`, and the
   stopped `ohara-dns`. Vegapunk's own project `vegapunk` runs from its own
@@ -146,10 +147,10 @@ address outside the ISP router's DHCP range, reserved there.
    - AdGuard, Settings, DNS settings: upstream `127.0.0.1:5335`; fallback the
      owner's chosen plain resolver; allowed clients `192.168.1.0/24`; private
      reverse resolvers off. General settings: query log retention 24 hours.
-   - AdGuard, Filters, DNS rewrites: the nineteen names listed under "DNS path",
+   - AdGuard, Filters, DNS rewrites: the names listed under "DNS path",
      each answering 192.168.1.101. The server's service scripts add their own
      name when they run (`scripts/bambuddy`, `scripts/maintainerr`, `scripts/healthlog`,
-     `scripts/ntfy`, `scripts/vegapunk`), because `DNS_IP` points them at this dashboard.
+     `scripts/ntfy`, `scripts/vegapunk`, `scripts/searxng`), because `DNS_IP` points them at this dashboard.
    - OpenWrt UI, Network, Wireless: the same network name, WPA2 passphrase and
      security mode as the ISP router on both radios, on different channels (11
      and 40 here against the ISP router's 3 and 157). Then set the radio

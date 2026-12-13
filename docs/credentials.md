@@ -29,6 +29,7 @@ no working credential defaults.
 | Lidarr | `LIDARR_API_KEY` | `LIDARR_PASSWORD` |
 | Bazarr | `BAZARR_API_KEY` | `BAZARR_PASSWORD` |
 | Navidrome | `NAVIDROME_PASSWORD` | |
+| SearXNG | `SEARXNG_SECRET` (32+ characters; only `scripts/up` and `scripts/check` require it, see [searxng](searxng.md)) | |
 
 A fresh installation needs every key in both columns. Setup-only passwords are read
 only when setup creates or first signs in to that login: `scripts/setup` seeding a
@@ -106,7 +107,7 @@ and group/world-readable credential files are rejected without echoing values.
 
 Use `scripts/check`, `scripts/up` and other project commands rather than direct
 `docker compose`: scripts disable Compose dotenv loading and pass only Homepage's
-allowlisted credentials through the child environment. Selected widget API keys and the qBittorrent/AdGuard login values are forwarded
+allowlisted credentials and SearXNG's secret through the child environment. Selected widget API keys and the qBittorrent/AdGuard login values are forwarded
 only to Homepage under explicit aliases. Other media account passwords remain
 with host setup/API clients and are not injected into Homepage or unrelated
 containers. `scripts/check --static` renders empty secret placeholders
@@ -139,7 +140,7 @@ The AdGuard container never receives it; Homepage receives it only through a
 Homepage-only runtime alias, for the DNS widget
 ([widget setup](homepage-widgets.md)). Existing AdGuard accounts/configuration
 are preserved; editing the input alone does not rotate a password. See
-[AdGuard operations](adguard.md). The eleven-app stack does not require this key.
+[AdGuard operations](adguard.md). The main stack does not require this key.
 
 ## Optional Immich database
 

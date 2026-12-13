@@ -5,7 +5,7 @@ capability-free server publishes only `127.0.0.1:2586` and stores SQLite state o
 local application storage, outside the mergerfs media pool. Host Nginx provides
 `https://ntfy.xdadwal.in`. It has no Docker socket, SMTP, attachments, public
 registration, Firebase credentials, web-push keys or shared authentication.
-The main eleven-service setup/up commands do not start ntfy.
+The main twelve-service setup/up commands do not start ntfy.
 
 ## Setup summary
 
@@ -197,7 +197,7 @@ systemctl list-timers ohara-alerts.timer
 sudo journalctl -u ohara-alerts.service -n 30 --no-pager
 ```
 
-The installer records all eleven main services, ntfy, the Nginx HTTP edge, and the optional Immich,
+The installer records the main services except SearXNG, ntfy, the Nginx HTTP edge, and the optional Immich,
 Bambuddy, Maintainerr and AdGuard projects currently running. Rerun deliberately
 after adding/removing optional services. It copies only the validated ntfy
 publishing credentials, optional read-only printer key and check definitions to root-only `/etc/ohara/alerts.json`;

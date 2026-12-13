@@ -25,6 +25,7 @@ STACK_SERVICES = {
     'bazarr': (6767, 6767, '/'),
     'prowlarr': (9696, 9696, '/'),
     'qbittorrent': (8081, 8081, '/'),
+    'searxng': (8082, 8080, '/healthz'),
 }
 # DATA_ROOT directories that containers write as RUN_UID:RUN_GID. Seerr (fixed
 # 1000:1000) and Homepage are checked separately.
@@ -182,24 +183,27 @@ def compose(c, root, args, *, capture=False, timeout=60, docker=None):
     env.update(c)
     # Never give Compose the unified dotenv: it would parse/interpolate secrets.
     # Static rendering deliberately uses empty placeholders. Real operations pass
-    # only Homepage's allowlisted values through the subprocess environment.
+    # only Homepage's allowlisted values and SearXNG's secret through the
+    # subprocess environment.
     if 'config' not in args:
         homepage, media = credential_files.load(root)
         env.update(homepage)
         env.update(credential_files.navidrome_widget_environment(media))
         env.update(credential_files.admin_widget_environment(root, media))
+        env.update(credential_files.searxng_environment(root))
     env.update(config.images(root / 'versions/stack.env'))
     env['COMPOSE_DISABLE_ENV_FILE'] = '1'
     prefix = docker if docker is not None else docker_prefix()
     if prefix[:2] == ['sudo', '-n']:
         # sudo normally drops the validated interpolation environment. Preserve
-        # names only (never values in argv), including only Homepage credentials.
+        # names only (never values in argv), including only Homepage's and SearXNG's.
         allowed = (
             config.KEYS
             | config.IMAGES
             | credential_files.HOMEPAGE_KEYS
             | credential_files.WIDGET_KEYS
             | credential_files.DERIVED_WIDGET_KEYS
+            | credential_files.SEARXNG_KEYS
             | {'COMPOSE_DISABLE_ENV_FILE'}
         )
         prefix = prefix[:2] + ['--preserve-env=' + ','.join(sorted(allowed))] + prefix[2:]
@@ -244,9 +248,24 @@ def validate_model(model, c):
             raise ValueError(f'{name}: unexpected port exposure')
         if service.get('privileged') or service.get('network_mode') == 'host':
             raise ValueError(f'{name}: privileged/host networking is prohibited')
+        # Outside projects join SearXNG's network, so nothing else may be on it.
+        if ('searxng' in service.get('networks', {})) != (name == 'searxng') or (
+            name == 'searxng' and len(service['networks']) != 1
+        ):
+            raise ValueError(f'{name}: only SearXNG may use the searxng network, and no other')
         for volume in service.get('volumes', []):
             if 'docker.sock' in volume.get('source', ''):
                 raise ValueError(f'{name}: Docker socket exposure is prohibited')
+
+
+def require_full_stack_inputs(root):
+    """Refuse a whole-stack start without the inputs that only it needs.
+
+    Separate from `check`, which the boot-time media unit also runs: a missing
+    search secret must not keep media from starting after a reboot.
+    """
+    if 'SEARXNG_SECRET' not in credential_files.searxng_environment(root):
+        raise ValueError('Starting SearXNG needs SEARXNG_SECRET in .env; see docs/searxng.md')
 
 
 def check(c, root, *, static=False):
@@ -346,7 +365,8 @@ def status(c, root):
         good = good and running and http and health not in ('unhealthy', 'starting')
         print(
             f'{name}: container={"running" if running else "stopped/missing"}, '
-            f'HTTP={"reachable" if http else "unreachable"}, health={health or "not configured"}'
+            f'HTTP={"reachable" if http else "unreachable"}, '
+            f'health={health or "not configured"}'
         )
     print(
         'Seerr owner/media-server configuration and request fulfillment require application verification.'

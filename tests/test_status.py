@@ -24,6 +24,7 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         rows = [{'Service': s, 'State': 'running', 'Health': 'healthy'} for s in services]
 
@@ -62,6 +63,7 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         rows = [{'Service': s, 'State': 'running'} for s in services]
         visited = []
@@ -87,6 +89,7 @@ class StatusTests(unittest.TestCase):
         self.assertIn('http://127.0.0.1:8686/ping', visited)
         self.assertIn('http://127.0.0.1:4533/ping', visited)
         self.assertIn('http://127.0.0.1:6767/', visited)
+        self.assertIn('http://127.0.0.1:8082/healthz', visited)
 
     def test_lidarr_or_bazarr_missing_or_unreachable_fails(self):
         services = [
@@ -101,6 +104,7 @@ class StatusTests(unittest.TestCase):
             'bazarr',
             'prowlarr',
             'qbittorrent',
+            'searxng',
         ]
         for missing in ['lidarr', 'bazarr', 'navidrome']:
             rows = [{'Service': s, 'State': 'running'} for s in services if s != missing]

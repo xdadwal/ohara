@@ -22,7 +22,7 @@ class DnsRemovalTests(unittest.TestCase):
         self.assertTrue(
             'pihole' not in model['services'], 'Removed DNS service is still configured'
         )
-        self.assertEqual(len(model['services']), 11)
+        self.assertEqual(len(model['services']), 12)
         for service in model['services'].values():
             for port in service.get('ports', []):
                 self.assertNotIn(int(port['published']), (53, 8888))
@@ -56,5 +56,5 @@ class DnsRemovalTests(unittest.TestCase):
             contextlib.redirect_stdout(output),
         ):
             self.assertEqual(runtime.status(config.load(ROOT / '.env.example'), ROOT), 1)
-        self.assertEqual(output.getvalue().count('container=stopped/missing'), 11)
+        self.assertEqual(output.getvalue().count('container=stopped/missing'), 12)
         self.assertNotIn('pihole', output.getvalue())

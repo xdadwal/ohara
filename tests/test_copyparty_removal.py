@@ -15,7 +15,7 @@ import runtime
 
 
 class CopypartyRemovalTests(unittest.TestCase):
-    def test_only_eleven_apps_and_five_public_hostnames(self):
+    def test_only_twelve_apps_and_five_public_hostnames(self):
         c = config.load(ROOT / '.env.example')
         model = json.loads(
             runtime.compose(
@@ -25,7 +25,7 @@ class CopypartyRemovalTests(unittest.TestCase):
         self.assertTrue(
             'copyparty' not in model['services'], 'Removed file-sharing service is still configured'
         )
-        self.assertEqual(len(model['services']), 11)
+        self.assertEqual(len(model['services']), 12)
         text = proxy.render(c, ROOT, https=True)
         self.assertNotIn('3923', text)
         self.assertNotIn('files.xdadwal.in', text)

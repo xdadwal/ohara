@@ -1,0 +1,15 @@
+# SearXNG settings, mounted read-only into the container (docs/searxng.md).
+# Anything not set here keeps the default shipped in the image, including the engines.
+# No secret belongs in this file: server.secret_key comes from SEARXNG_SECRET, which
+# scripts/up passes to this container from the private .env.
+use_default_settings: true
+
+search:
+  # 0 none, 1 moderate, 2 strict.
+  safe_search: 1
+  # json is what API clients use; without it /search?format=json answers 403.
+  formats: [html, json]
+
+server:
+  # The only client is another container. The limiter would block its API requests.
+  limiter: false
