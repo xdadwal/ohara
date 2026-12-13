@@ -143,8 +143,12 @@ keys.
 
 ## This host
 
-Not deployed yet as of 2026-12-13: the owner has to add `SEARXNG_SECRET`, run
-`scripts/up`, and then the two LAN access commands on the server.
+Deployed on 2026-12-13 at the owner's request: `SEARXNG_SECRET` was appended to
+the private `.env` with the command under [Inputs](#inputs), then `scripts/up`,
+`sudo scripts/lan-proxy --apply` and `scripts/searxng dns`. No other project is
+connected to the `searxng` network yet; connecting Vegapunk is a separate owner
+decision ([Vegapunk](vegapunk.md)). See [verification](verification.md) for
+what was checked and what is pending.
 
 ## References
 

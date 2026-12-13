@@ -2035,3 +2035,42 @@ Repository and disposable checks only, on a local arm64 Mac:
 
 Not done: deployment on the real host, its Nginx route and DNS rewrite
 (`scripts/searxng dns` is covered only by a unit test), and a search from Vegapunk.
+
+### SearXNG deployed on the host (2026-12-13)
+
+Owner request, after the Vegapunk and SearXNG changes were both merged. The
+AdGuard smoke test needed a pause once both names were seeded: it sent 21 queries
+within a second and AdGuard's default limit of 20 per client dropped the last.
+
+On the real host, from the `master` checkout:
+
+- `SEARXNG_SECRET` was appended to `.env` with the command in
+  [SearXNG](searxng.md#inputs), by the owner's instruction and without displaying
+  it. The file stays `0600`, owned by the owner's user.
+- `scripts/up` created only `ohara-searxng-1`; the eleven other containers kept
+  their IDs. `scripts/status` passes for all twelve.
+- `sudo scripts/lan-proxy --apply` backed up the previous file to
+  `/var/backups/ohara/ohara-lan-20261213-143554-cm5yxu71`, installed the baseline
+  and reloaded Nginx; `cmp` against the installed file is silent.
+- `scripts/searxng dns` added the exact rewrite: `searxng.xdadwal.in` answers
+  192.168.1.101 from 192.168.1.105 over UDP and TCP, and `vegapunk` and `health`
+  answer as before.
+
+Verified: the container is healthy, runs as `977:977`, is not privileged and is
+on the `searxng` network only; `docker port` and `ss -ltn` show only
+`127.0.0.1:8082`. A `curlimages/curl` container on network `searxng` got JSON
+results; the same container on `ohara_default` could not reach it.
+
+Checked from the host itself, through the route:
+
+- To 192.168.1.101: `https://searxng.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, a JSON search returns 27 results and one infobox (one
+  engine unresponsive), and HTTP redirects with 301 to HTTPS.
+- To the host's tailnet address, with forged `X-Forwarded-For` and `X-Real-IP`:
+  403 on HTTPS and on HTTP.
+- The ten other LAN hosts, Seerr and the eight public hostnames answer as before
+  (200 or their usual sign-in redirects).
+
+Pending: a search from a browser on a second LAN device, a request from a network
+outside the LAN, and a search from Vegapunk, which is not connected to the
+network. Rollback: [SearXNG](searxng.md#rollback).

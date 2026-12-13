@@ -53,12 +53,11 @@ LAN device -> ISP router (192.168.1.1)
   `https://adguard.DOMAIN` ([lan-services.md](lan-services.md)). Its login is
   the owner's; the server holds it only as `ADGUARD_PASSWORD` for the Homepage
   widget, which reads that dashboard directly.
-- Nineteen exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
+- Twenty exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
   `bazarr`, `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
-  `prowlarr`, `qbittorrent`, `radarr`, `seerr`, `sonarr`, `speed`, `tv` and
-  `vegapunk` (added 2026-12-09) under the domain. They serve
-  [LAN-only routes](lan-services.md) live in that AdGuard. A twentieth,
-  `searxng`, is pending: `scripts/searxng dns` adds it ([searxng.md](searxng.md)).
+  `prowlarr`, `qbittorrent`, `radarr`, `searxng` (added 2026-12-13), `seerr`,
+  `sonarr`, `speed`, `tv` and `vegapunk` (added 2026-12-09) under the domain.
+  They serve [LAN-only routes](lan-services.md) live in that AdGuard.
   The `kutt` rewrite was deleted on 2026-11-26 by owner request, after Kutt was
   retired.
 - No third-party resolver answers lookups. Unbound has no forwarders and speaks
