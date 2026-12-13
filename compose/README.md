@@ -15,7 +15,7 @@ its own.
 | `stack/navidrome.yaml` | `ohara` | Navidrome | Reads the music library; calls no service |
 | `stack/homepage.yaml` | `ohara` | Homepage | Widgets read other applications, but it runs without them |
 | `stack/speedtest.yaml` | `ohara` | OpenSpeedTest | Calls no service |
-| `stack/searxng.yaml` | `ohara` | SearXNG | Calls no service; clients reach it through the host's Nginx route |
+| `stack/searxng.yaml` | `ohara` | SearXNG | Calls no service; others call it |
 | `immich.yaml` | `ohara-immich` | Immich server, PostgreSQL, Redis | The server needs both |
 | `adguard.yaml` | `ohara-dns` | AdGuard Home | Calls no service |
 | `ntfy.yaml` | `ohara-ntfy` | ntfy | Calls no service |
@@ -26,7 +26,7 @@ its own.
 
 `stack.yaml` is the main project (`ohara`, twelve applications): it only names the
 project and includes the five files under `stack/`. `scripts/up` starts them
-together, and they share one pin file and, except SearXNG, one network.
+together, and they share one network and one pin file.
 
 The optional projects stay separate from the main one even where they depend on
 it (OrcaSlicer on Bambuddy, Maintainerr on the media group), because each is

@@ -16,7 +16,7 @@ certificate; no shared authentication service or public DNS record is added.
 | https://maintainerr.xdadwal.in | 127.0.0.1:6246 |
 | https://health.xdadwal.in | 127.0.0.1:3020 (HealthLog, added 2026-12-01; a family application, not an administration tool) |
 | https://vegapunk.xdadwal.in | 127.0.0.1:8000 (Vegapunk, added 2026-12-09; installed from its own repository) |
-| https://searxng.xdadwal.in | 127.0.0.1:8082 (SearXNG, approved 2026-12-13; web search, not an administration tool; also answers this host's containers) |
+| https://searxng.xdadwal.in | 127.0.0.1:8082 (SearXNG, approved 2026-12-13; web search, not an administration tool) |
 
 Fresh AdGuard setup seeds these eleven exact names under DOMAIN, pointing to
 ADGUARD_BIND_IP (192.168.1.101 here). Existing installations retain their settings;
@@ -128,12 +128,8 @@ Vegapunk has a native administrator login, but it holds the Docker socket and ca
 run approved commands on the host, so its route stays LAN-only. Ohara does not
 run it; the route only proxies to its loopback port. See [vegapunk.md](vegapunk.md).
 
-SearXNG has no login or rate limit, so the source restriction is its only access
-control. It is the one route with its own allowlist, `$ohara_search_allowed`: the LAN
-plus this host's containers (`172.16.0.0/12`), so that containers and other LAN
-machines can search without joining a Docker network (owner decision, 2026-12-13).
-Every other route here still refuses a container. Its searches are not logged by
-Nginx. See [searxng.md](searxng.md).
+SearXNG has no login or rate limit, so the LAN source restriction is its only access
+control. Its searches are not logged by Nginx. See [searxng.md](searxng.md).
 
 Bambuddy was promoted to public HTTPS on 2026-10-30 with the owner's explicit
 approval. Its independent `ohara-bambuddy.conf` is managed by

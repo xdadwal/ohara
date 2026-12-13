@@ -1,7 +1,7 @@
-# Main stack: SearXNG web search. LAN devices and containers use the host's Nginx route,
-# https://searxng.DOMAIN; a container on the `searxng` network can also use
-# http://searxng:8080. It has no login, so never publish it beyond the LAN. Included
-# by ../stack.yaml; see docs/searxng.md.
+# Main stack: SearXNG web search. Containers on the main network reach it at
+# http://searxng:8080, like the other services; browsers and other LAN machines
+# through the host's LAN-only Nginx route. It has no login, so never publish it.
+# Included by ../stack.yaml; see docs/searxng.md.
 services:
   searxng:
     restart: unless-stopped
@@ -19,7 +19,6 @@ services:
       # contact to load (general.contact_url).
       SEARXNG_CONTACT_URL: https://${DOMAIN}
     ports: ["127.0.0.1:8082:8080"]
-    networks: [searxng]
     volumes:
       # Relative to this file: the repository's configs/searxng.
       - type: bind
@@ -37,9 +36,3 @@ services:
       timeout: 3s
       retries: 5
       start_period: 60s
-
-networks:
-  # Fixed name, without the project prefix, so other Compose projects can join it as
-  # an external network.
-  searxng:
-    name: searxng
