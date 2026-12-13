@@ -193,7 +193,10 @@ Guide: `docs/media.md`. Media services are explicitly approved.
   synced profile includes automatic next-season requests (all watched required)
   and Seerr automatic user import. Do not add other request automation or directly
   import/grant users during setup. Existing Intro Skipper analysis policies are
-  preserved.
+  preserved. Its advanced Seerr request options are off by owner decision
+  (2026-12-13), because they made requests by Jellyfin administrators fail; do
+  not turn them back on or change Seerr permissions to suit them without an owner
+  decision.
 - LetterboxdSync (`scripts/jellyfin-letterboxd`, `docs/jellyfin-letterboxd.md`):
   optional; preserve all accounts and repositories, verify the reviewed artifact,
   and never restart with playback loaded. External account linking stays in its

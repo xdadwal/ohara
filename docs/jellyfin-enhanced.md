@@ -50,8 +50,9 @@ stores necessary integration keys in its existing private server configuration;
 
 The latest owner-selected server defaults also enable intro/outro auto-skip,
 unwatched-only random selection, awards, rating/genre tags, hiding tags on hover,
-Letterboxd links, advanced Seerr controls, Recommendations and series-overview
-spoiler stripping. Player ratings are disabled. Rating source order is
+Letterboxd links, Recommendations and series-overview spoiler stripping. Player
+ratings and the advanced Seerr request options are disabled (see "Advanced
+request options are off" below). Rating source order is
 Letterboxd/TMDB/Rotten Tomatoes/IMDb; this does not enable MDBList fetching or
 supply a missing key.
 
@@ -112,6 +113,41 @@ history, bookmarks and cached state are not exported. Existing users keep person
 overrides outside the thirteen selected fields. New users receive plugin server defaults.
 Run the setup command explicitly after plugin installation; ordinary `scripts/up`
 does not reapply preferences or enable request automation.
+
+## Advanced request options are off
+
+`JellyseerrShowAdvanced` is `false` in the profile by owner decision (2026-12-13).
+Requests made from Jellyfin use Seerr's default server, quality profile and root
+folder, and Seerr's override rules apply.
+
+Why: from Enhanced 12.19.0.0 the advanced request dialog shows a **Request as**
+user list to Jellyfin administrators and sends the selected user with every
+request, even when it is the requester. Seerr (3.5.2) accepts a named user only
+from an account that holds both **Manage Users** and **Manage Requests**, and
+answers anything else with 403. An administrator in Jellyfin who is not one in
+Seerr could therefore not request anything from Jellyfin. The Jellyfin log shows
+it as a request to `/api/v1/request` followed by a 403:
+
+```sh
+docker logs --since 1h ohara-jellyfin-1 2>&1 | grep -F 'Seerr request failed'
+```
+
+A 404 for a `/ratings` address in the same output is unrelated: Seerr has no
+ratings for that title.
+
+- Fresh setup: `scripts/jellyfin-enhanced setup` applies the profile value.
+- Existing host: switch it off under Dashboard > Plugins > Jellyfin Enhanced >
+  Seerr > Search & Requests > **Show advanced request options**, save, and reload
+  the Jellyfin page in each browser. On this host the owner did so on 2026-12-13;
+  setup was not rerun for it.
+- Verify: the request dialog has no server, quality, folder or user fields, and a
+  request made by a Jellyfin administrator adds no new line to the command above.
+  Setup and testing submit no requests, so this is an owner browser check; it is
+  pending on this host.
+- To turn the options back on, first give every Jellyfin administrator who
+  requests from Jellyfin the Manage Users permission in Seerr (Users > the
+  account > Permissions), which is an owner decision. Then set the profile value
+  to `true` and switch the dashboard toggle on.
 
 ## Rating tags for existing accounts
 
