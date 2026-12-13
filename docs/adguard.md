@@ -1,7 +1,8 @@
 # AdGuard Home LAN DNS
 
 > **This host (xdadwal.in) since 2026-11-24:** the bundled project described
-> below is stopped. LAN DNS is an owner-run AdGuard Home with Unbound on a
+> below is retired: stopped then, and its container, network and image removed
+> on 2026-12-13. LAN DNS is an owner-run AdGuard Home with Unbound on a
 > separate OpenWrt device. Read ["This host"](#this-host-bundled-adguard-retired-for-an-external-one-2026-11-24)
 > and [network.md](network.md) before using any command on this page here. The
 > rest of this page remains the procedure for a fresh or other target.
@@ -168,7 +169,8 @@ See [deployment layout](deployment-layout.md).
 
 ## This host: bundled AdGuard retired for an external one (2026-11-24)
 
-By owner decision the bundled project is **stopped** on this host. LAN DNS is
+By owner decision the bundled project is **retired** on this host: stopped on
+2026-11-24 and removed on 2026-12-13 (see the last item below). LAN DNS is
 served by an AdGuard Home the owner runs on a separate OpenWrt device at
 192.168.1.105 (AdGuard on port 53, dashboard on port 3000, Unbound on port 5335
 as its upstream, the owner's chosen plain resolver as fallback). That device is
@@ -179,6 +181,20 @@ Its configuration and the whole topology are recorded in [network.md](network.md
   query log shows no router queries: `scripts/adguard stop --allow-dns-outage`.
   `restart: unless-stopped` keeps it stopped across reboots. Its configuration and
   data stay in `DATA_ROOT/adguard`.
+- Remove the stopped leftovers, once nothing depends on them (owner request,
+  2026-12-13). `scripts/adguard` has no command for this, because on another host
+  the project is live:
+
+  ```sh
+  docker ps -a --filter label=com.docker.compose.project=ohara-dns   # stopped, and only AdGuard
+  docker compose -p ohara-dns down        # the container and its private network
+  docker image rm adguard/adguardhome@sha256:DIGEST   # the pin in versions/adguard.env; only if unused
+  ```
+
+  This deletes no data: `DATA_ROOT/adguard` (the old configuration, with its
+  login hash, and the query log) is bind-mounted and stays. Deleting it is a
+  separate owner decision. The Homepage card, the `adguard.DOMAIN` route and the
+  `ADGUARD_*` and `DNS_IP` settings stay too: they serve the external AdGuard.
 - Record the other resolver in private `.env` as `DNS_IP` (a private
   LAN IPv4 of another device). The alert DNS probe, `scripts/adguard status`, the
   service rewrite steps, the Homepage widget and the LAN route then use that

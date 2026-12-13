@@ -2146,3 +2146,30 @@ the agent has been seen. The owner's sign-in under 0.4.0 is also pending.
 Rollback: remove the network from `compose.override.yaml`; for the version, check
 out `v0.2.0` in `~/vegapunk` and restore the archive with upstream's "Restore"
 steps, which delete the current volume and so need the owner's decision.
+
+### Bundled AdGuard leftovers removed (2026-12-13)
+
+Owner request. The bundled AdGuard had been stopped since 2026-11-24, when LAN
+DNS moved to the owner's OpenWrt device. Before removal: `ohara-dns-adguard-1`
+was the only container of project `ohara-dns` and had exited with status 0 on
+that date; its network `ohara-dns_default` had no member; its image was used by
+no other container; nothing listened on port 53 or 3003; the project has no named
+volume and no systemd unit.
+
+Removed, following [AdGuard](adguard.md#this-host-bundled-adguard-retired-for-an-external-one-2026-11-24):
+`docker compose -p ohara-dns down` (the container and the network), then the
+unused `adguard/adguardhome` image of the pin in `versions/adguard.env`.
+
+Kept: `/ohara/adguard` (22 MB: the old configuration and query log), pending an
+owner decision; the Homepage card, the `adguard.xdadwal.in` route, the
+`ADGUARD_*` and `DNS_IP` settings and the repository's AdGuard project and
+command, which serve the external AdGuard or other hosts.
+
+Verified afterwards: no container, network or image of the bundled project
+remains; `scripts/adguard status` reaches the external AdGuard and reports DNS
+running; 192.168.1.105 still answers the rewrites; `https://adguard.xdadwal.in`
+answers its sign-in redirect through the LAN route; `scripts/status` passes for
+the twelve main-stack applications and 22 containers are running, as before.
+
+Rollback: on a host without `DNS_IP`, `scripts/adguard up` recreates the
+container from the kept data. Here that command refuses to run by design.
