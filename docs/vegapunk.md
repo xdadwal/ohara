@@ -2,13 +2,15 @@
 
 ## Overview
 
-[Vegapunk](https://github.com/xdadwal/vegapunk) (0.2.0 on this host) is an optional web
+[Vegapunk](https://github.com/xdadwal/vegapunk) (0.4.0 on this host) is an optional web
 interface for the host and its Docker containers, with an agent that reports
 what is going wrong and can carry out a fix the administrator approves.
 
-It is **not an Ohara Compose project**. Upstream publishes no image: Vegapunk is
-built and run from its own checkout by its own `scripts/setup.sh`, and it is
-installed, upgraded and stopped there. Ohara adds only what makes it reachable:
+It is **not an Ohara Compose project**. Vegapunk is run from its own checkout by
+its own `scripts/setup.sh`, which since 0.3.0 pulls the release's published image
+(`ghcr.io/xdadwal/vegapunk:X.Y.Z`, amd64) and builds from the checkout only when
+the checkout differs from a release or the pull fails. It is installed, upgraded
+and stopped there. Ohara adds only what makes it reachable:
 
 - the LAN-only HTTPS route `vegapunk.DOMAIN` to its loopback port 8000;
 - one exact LAN DNS rewrite for that name;
@@ -29,13 +31,14 @@ LAN-restricted `vegapunk.DOMAIN`. Never publish it. Upstream says the same in
 its [SECURITY.md](https://github.com/xdadwal/vegapunk/blob/main/SECURITY.md)
 ("Do not expose Vegapunk to the internet").
 
-Two settings differ from upstream's defaults. Both live in git-ignored files in
+Three settings differ from upstream's defaults. They live in git-ignored files in
 Vegapunk's checkout; its `compose.yaml` is not edited.
 
 | File in Vegapunk's checkout | Content | Why |
 |---|---|---|
 | `.env` | `VEGAPUNK_PORT=127.0.0.1:8000` | Upstream publishes port 8000 on every interface. This host has no firewall and every backend stays on loopback |
 | `compose.override.yaml` | `VEGAPUNK_SECURE_COOKIES: "1"` | Upstream's setting for an HTTPS reverse proxy: the sign-in cookie is only sent over HTTPS |
+| `compose.override.yaml` | the external network `ohara_default` beside its own | Optional, for [web search](#web-search): Vegapunk reaches SearXNG at `http://searxng:8080` |
 
 `VEGAPUNK_PORT` is documented upstream as a port number. Compose places it
 before `:8000` in the port mapping, so an address and port work too. Upstream's
@@ -132,13 +135,54 @@ The route keeps a 300-second read timeout and disables response buffering,
 because the agent's answers stream as they are written. Its access and error
 logs are off, like the other LAN administration routes.
 
+## Web search
+
+Optional, from Vegapunk 0.4.0: its agent can search the web through Ohara's
+[SearXNG](searxng.md). Two steps, the second the owner's.
+
+1. Put Vegapunk on the main stack's network. In its `compose.override.yaml`, next
+   to the cookie setting:
+
+   ```yaml
+   services:
+     vegapunk:
+       environment:
+         VEGAPUNK_SECURE_COOKIES: "1"
+       networks: [default, ohara]
+   networks:
+     ohara:
+       external: true
+       name: ohara_default
+   ```
+
+   The main stack must be running first, because the network is external. Then
+   `sh scripts/setup.sh` in Vegapunk's checkout recreates the container. This is
+   an owner decision: on that network Vegapunk can also call the other
+   main-stack services by name, behind their own logins. Check it from inside
+   the container:
+
+   ```sh
+   docker exec vegapunk python -c "import urllib.request as u; print(u.urlopen('http://searxng:8080/search?q=test&format=json', timeout=25).status)"
+   ```
+
+2. The owner opens Settings > Web search, switches it on, enters
+   `http://searxng:8080`, presses Test and saves. The setting is stored in
+   Vegapunk's database and has no environment variable or command; an agent does
+   not write it there. With it on, the agent's queries leave the network through
+   SearXNG and what it reads goes to the AI provider; upstream's
+   [web search guide](https://github.com/xdadwal/vegapunk/blob/main/docs/web-search.md)
+   lists the checks and limits.
+
+`scripts/vegapunk status` does not look at networks, so it passes with or without
+the extra one.
+
 ## Existing installations
 
 Rerunning `scripts/vegapunk` is safe: `homepage` leaves an existing card alone,
 and `dns` leaves a matching record alone and refuses a conflicting one.
-Rerunning Vegapunk's `sh scripts/setup.sh` rebuilds from its checkout and keeps
-the data volume; before the administrator account exists it also issues a new
-setup token.
+Rerunning Vegapunk's `sh scripts/setup.sh` pulls or builds the checkout's version
+again and keeps the data volume; before the administrator account exists it also
+issues a new setup token.
 
 To upgrade, follow upstream's
 [install guide](https://github.com/xdadwal/vegapunk/blob/main/docs/install.md)
@@ -168,8 +212,11 @@ The archive must list `vegapunk.db` and `secret.key`. It holds the key that
 decrypts the saved AI provider key: keep it outside both checkouts, readable
 only by the owner (the `umask` does that), and never print or copy its
 contents. Do not overwrite an earlier archive; removing old ones is the owner's
-choice. `setup.sh` rebuilds, recreates the container, waits until it is healthy
-and, with an account present, prints no token. The database is migrated at
+choice. `setup.sh` pulls the new version's image (or builds it, as above),
+recreates the container, waits until it is healthy and, with an account present,
+prints no token. Check what runs with `docker inspect vegapunk --format
+'{{.Config.Image}}'`; the image's `org.opencontainers.image.revision` label is
+the tagged commit. The database is migrated at
 start, and an older Vegapunk refuses a newer database: going back means
 checking out the old tag and restoring that archive with upstream's "Restore"
 steps, which delete the current volume and so need the owner's decision.
@@ -223,7 +270,7 @@ A healthy container is not a completed account.
 |---|---|
 | Docker volume `vegapunk_vegapunk-data` | Administrator account, settings, captured history, findings, chats, access token hashes, the encrypted AI provider key and `secret.key`, which decrypts it |
 | `~/vegapunk-backup-VERSION-DATE.tar`, mode 0600 | The whole volume as it was before an upgrade, `secret.key` included |
-| Vegapunk's checkout: `.env`, `compose.override.yaml` | The loopback port, the cookie setting, and the user and Docker group `setup.sh` recorded. No secrets |
+| Vegapunk's checkout: `.env`, `compose.override.yaml` | The loopback port, the cookie setting, the extra network, and the user and Docker group `setup.sh` recorded. No secrets |
 | `local/vegapunk-backups/` in the Ohara checkout | The Homepage `services.yaml` as it was before the card was added |
 
 The volume is outside `DATA_ROOT` and the media pool. Ohara does not back it up;
@@ -255,13 +302,18 @@ the data volume; deleting the volume is a separate owner decision.
   port over upstream's every-interface default, and asked for it to be exposed
   as an Ohara service. It follows the standing approval for LAN-only
   administration subdomains; public access was not requested.
-- Checkout: `~/vegapunk` of the owner's user, tag `v0.2.0` (commit `b58e50c`), Compose
-  project `vegapunk`, container `vegapunk`, running as uid 1000 with the Docker
-  group 115. Installed as `v0.1.0` (commit `645d2ef`).
+- Checkout: `~/vegapunk` of the owner's user, tag `v0.4.0` (commit `adce5e7`), Compose
+  project `vegapunk`, container `vegapunk`, running the published image
+  `ghcr.io/xdadwal/vegapunk:0.4.0` as uid 1000 with the Docker group 115.
+  Installed as `v0.1.0` (commit `645d2ef`).
 - 2026-12-10: upgraded from 0.1.0 to 0.2.0 at the owner's request, after the
   owner had created the administrator account. The volume as it was under 0.1.0
   is in `~/vegapunk-backup-0.1.0-20261210.tar`. No access token was made by an
   agent.
+- 2026-12-13: upgraded from 0.2.0 to 0.4.0 at the owner's request, and joined to
+  `ohara_default` for web search. The volume as it was under 0.2.0 is in
+  `~/vegapunk-backup-0.2.0-20261213.tar`. Web search itself was left for the
+  owner to switch on in Settings.
 - No AI provider key or password was handled during setup. See
   [verification](verification.md) for what was checked on that date and what was
   still pending.

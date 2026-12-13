@@ -170,9 +170,10 @@ the private `.env` with the command under [Inputs](#inputs), then `scripts/up`,
 `sudo scripts/lan-proxy --apply` and `scripts/searxng dns`. The same day the owner
 moved it from a network of its own to the main stack's network, so services reach
 it as they reach Radarr; `scripts/up` recreated the container there and the unused
-`searxng` network was removed. No project outside the main stack is connected yet;
-connecting Vegapunk is a separate owner step ([Vegapunk](vegapunk.md)). See
-[verification](verification.md) for what was checked and what is pending.
+`searxng` network was removed. Vegapunk joined the main network the same day and
+reaches `http://searxng:8080`; switching its web search on is the owner's step
+([Vegapunk](vegapunk.md#web-search)). See [verification](verification.md) for what
+was checked and what is pending.
 
 ## References
 
