@@ -367,15 +367,19 @@ Guide: `docs/vegapunk.md`; command: `scripts/vegapunk`.
 
 - Optional Vegapunk (a web interface for the host and its containers, with an
   agent) was approved by the owner on 2026-12-09. It is not an Ohara Compose
-  project: it is built and run from its own checkout by its own
-  `scripts/setup.sh`. Ohara adds only the LAN-only route, DNS name, Homepage card
-  and a status check, and never builds, starts, stops or configures it.
+  project: it is run from its own checkout by its own `scripts/setup.sh`, from
+  the release's published image. Ohara adds only the LAN-only route, DNS name,
+  Homepage card and a status check, and never builds, starts, stops or
+  configures it.
 - It holds the Docker socket and reads the host's `/` as the owner's user, which
   includes this repository's private `.env`. Keep it published on
   `127.0.0.1:8000` only and its route LAN-only; never publish it.
 - Do not edit its `compose.yaml`, or `VEGAPUNK_UID`/`VEGAPUNK_GID` in its `.env`,
   and do not widen or narrow its host access without an owner decision. Its
-  loopback port and cookie setting live in its two git-ignored files.
+  loopback port, cookie setting and, since 2026-12-13 by owner decision, the
+  `ohara_default` network for SearXNG live in its two git-ignored files.
+- Web search is switched on by the owner in Settings > Web search. Never write
+  that setting, or anything else, into its database.
 - The owner creates the administrator account and enters any AI provider key in
   the browser. Never ask for, store or pass the password or the key, never
   create the account, and never approve a fix. Relay the setup token only.

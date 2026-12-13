@@ -2109,3 +2109,40 @@ On the real host, from this checkout, without administrator access:
 Pending: the items of the entry above, and connecting Vegapunk, which is on its
 own project's network. Rollback: restore `networks: [searxng]` and the named
 network in the Compose file and run `scripts/up`.
+
+### Vegapunk upgraded to 0.4.0 and connected to SearXNG (2026-12-13)
+
+Owner request. The owner had approved upstream's release pull request; it was
+merged, which tagged `v0.4.0` (commit `adce5e7`), and its release workflow passed
+(verify, CI, the amd64 image, the release). 0.4.0 adds web search through a
+SearXNG the owner runs; 0.3.0, skipped on this host, introduced published images.
+Between `v0.2.0` and `v0.4.0`, `compose.yaml` only gains the image name and
+`pull_policy`; ports and mounts are unchanged and the changelog lists no breaking
+change.
+
+Followed [Vegapunk](vegapunk.md#existing-installations): with the container
+stopped, the data volume was archived to `~/vegapunk-backup-0.2.0-20261213.tar`
+(mode 0600, 37 MB; it lists `vegapunk.db`, `conversations.db`, `vegapunk.toml`
+and `secret.key`; listed, not restored). The external network `ohara_default` was
+added to the git-ignored `compose.override.yaml`
+([web search](vegapunk.md#web-search)), then `git pull --ff-only` and
+`sh scripts/setup.sh` as uid 1000. `setup.sh` pulled the published image instead
+of building. No password, AI provider key or access token was handled.
+
+Real host, verified: `python -m vegapunk version` prints 0.4.0; the container
+runs `ghcr.io/xdadwal/vegapunk:0.4.0`, whose labels give version 0.4.0 and
+revision `adce5e7`; it is healthy with no restarts, not privileged, runs as
+`1000:1000`, and is on `vegapunk_default` and `ohara_default`; `ss -ltn` shows
+only `127.0.0.1:8000`; `scripts/vegapunk status` passes; the container log has no
+error or traceback. From inside the container, `http://searxng:8080` returned a
+JSON search with 26 results. Through the route, from the host: 200 and
+`/api/health` to 192.168.1.101, 403 to the tailnet address.
+
+Not done: the image's build provenance was not checked (the installed `gh` has no
+`attestation` command). Web search is not switched on: that setting is the
+owner's, in Settings > Web search with `http://searxng:8080`, and so no search by
+the agent has been seen. The owner's sign-in under 0.4.0 is also pending.
+
+Rollback: remove the network from `compose.override.yaml`; for the version, check
+out `v0.2.0` in `~/vegapunk` and restore the archive with upstream's "Restore"
+steps, which delete the current volume and so need the owner's decision.
