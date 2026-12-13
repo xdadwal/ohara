@@ -151,6 +151,10 @@ def main():
                     assert query(service + '.' + c['DOMAIN']) == c['ADGUARD_BIND_IP'], (
                         f'{protocol}: internal rewrite failed'
                     )
+                # AdGuard drops a client's queries beyond 20 in one second (its default
+                # ratelimit). The rewrites above already use most of that, so start a
+                # new second before the remaining checks.
+                time.sleep(1.1)
                 assert query(c['JELLYFIN_HOST'], 'AAAA') == '', 'Rewritten name leaked IPv6'
                 assert query('blocked.example.test') == '0.0.0.0', 'Controlled filter failed'
                 assert query('example.org'), 'Encrypted upstream lookup failed'
