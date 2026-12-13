@@ -53,15 +53,16 @@ class SearxngTests(unittest.TestCase):
         self.assertEqual(settings['server'], {'limiter': False})  # no secret_key in Git
         self.assertNotIn('engines', settings)
 
-    def test_container_is_private_unprivileged_and_on_its_own_network(self):
+    def test_container_is_private_unprivileged_and_on_the_main_network(self):
         model = self.model()
         service = model['services']['searxng']
         (port,) = service['ports']
         self.assertEqual(
             (port['host_ip'], port['published'], port['target']), ('127.0.0.1', '8082', 8080)
         )
-        self.assertEqual(set(service['networks']), {'searxng'})
-        self.assertEqual(model['networks']['searxng']['name'], 'searxng')
+        # Owner decision, 2026-12-13: the same network as the services that call it.
+        self.assertEqual(set(service['networks']), {'default'})
+        self.assertEqual(set(model['networks']), {'default'})
         self.assertEqual(service['user'], '977:977')
         self.assertEqual(
             service['environment']['SEARXNG_CONTACT_URL'], 'https://' + self.c['DOMAIN']
@@ -71,18 +72,13 @@ class SearxngTests(unittest.TestCase):
         self.assertEqual(mount['source'], str(ROOT / 'configs/searxng'))
         self.assertTrue(mount['read_only'])
 
-    def test_exposure_or_shared_network_is_rejected(self):
+    def test_exposure_is_rejected(self):
         model = self.model()
         model['services']['searxng']['ports'] = [
             {'host_ip': '0.0.0.0', 'published': '8082', 'target': 8080}
         ]
         with self.assertRaisesRegex(ValueError, 'unexpected port exposure'):
             runtime.validate_model(model, self.c)
-        for name, network in [('radarr', 'searxng'), ('searxng', 'default')]:
-            model = self.model()
-            model['services'][name]['networks'][network] = None
-            with self.assertRaisesRegex(ValueError, 'searxng network'):
-                runtime.validate_model(model, self.c)
 
     def test_secret_reaches_compose_only_from_the_private_file(self):
         copy_deployment(self.root, 'versions/stack.env')

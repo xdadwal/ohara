@@ -3,23 +3,34 @@
 ## Overview
 
 SearXNG is a metasearch engine: it sends a query to public search engines and
-returns the combined results. Ohara runs it so that other containers, first of all
+returns the combined results. Ohara runs it so that other services, first of all
 Vegapunk's agent, can search the web through a JSON API. It is part of the main
 stack (`compose/stack/searxng.yaml`) and is operated with `scripts/check`,
 `scripts/up` and `scripts/status`.
 
-It has no login and its rate limiter is off, so it must never be public. Its port is
-bound to loopback, and browsers use a LAN-only Nginx route; anyone on the LAN can
-search. It is attached to one Docker network, `searxng`, and no other Ohara service
-may use that network. `scripts/check` enforces the loopback port and the network.
+It has no login and its rate limiter is off, so it must never be public. It is
+reached the way Radarr or Sonarr are (owner decision, 2026-12-13, replacing a
+network of its own):
+
+- containers on the main stack's network, `ohara_default`, call it by name;
+- browsers and other machines on the LAN use the LAN-only Nginx route, which
+  proxies to its loopback port. Anyone on the LAN can search.
+
+`scripts/check` enforces the loopback port. It does not restrict which services
+share the network.
 
 | | |
 |---|---|
-| Docker network | `searxng` (bridge; a fixed name without the project prefix) |
+| Docker network | `ohara_default`, the main stack's |
 | Address on that network | `http://searxng:8080` |
 | JSON search | `http://searxng:8080/search?q=QUERY&format=json` |
-| Browser, LAN only | `https://searxng.DOMAIN` (loopback 8082) |
+| Browser or LAN machine | `https://searxng.DOMAIN` (loopback 8082); JSON at `/search?q=QUERY&format=json` |
+| On the server itself | `http://127.0.0.1:8082` |
 | Settings | `configs/searxng/settings.yml`, mounted read-only |
+
+A container that is not on `ohara_default` cannot use the LAN hostname instead: its
+request reaches Nginx from a Docker bridge address, outside the LAN allowlist, and
+gets 403, as on every LAN-only route.
 
 The settings change three things from the image's defaults: JSON output is allowed
 next to HTML, safe search is 1 (moderate), and the limiter is explicitly off
@@ -53,8 +64,8 @@ scripts/up
 scripts/status
 ```
 
-`scripts/up` creates the network and starts the container with the rest of the
-main stack. `scripts/setup` has nothing to prepare for it.
+`scripts/up` starts the container with the rest of the main stack, on its network.
+`scripts/setup` has nothing to prepare for it.
 
 ### LAN browser access
 
@@ -72,20 +83,28 @@ DNS record is needed. The Nginx baseline is specific to this host; see
 
 ## Connecting another Compose project
 
-The network must exist first, so start Ohara's main stack before the other
-project. In that project:
+Main-stack services need nothing: they are on the network already. A service of
+another project on this host joins the main network, as Maintainerr does
+(`compose/maintainerr.yaml`). The network must exist first, so start Ohara's main
+stack before the other project. In that project:
 
 ```yaml
 services:
   app:
-    networks: [default, searxng]
+    networks: [default, ohara]
 networks:
-  searxng:
+  ohara:
     external: true
+    name: ohara_default
 ```
 
 Listing `default` keeps the service on its own project's network. The service then
-uses `http://searxng:8080`.
+uses `http://searxng:8080`. Joining that network also lets it call the other
+main-stack services by name (`http://radarr:7878` and so on); their own logins and
+API keys still apply, SearXNG has none.
+
+A machine elsewhere on the LAN, such as a later cluster node, uses
+`https://searxng.DOMAIN`. A Docker network does not reach another machine.
 
 ## Existing installations
 
@@ -104,7 +123,7 @@ results.
 ## Verification
 
 ```sh
-docker run --rm --network searxng curlimages/curl -s \
+docker run --rm --network ohara_default curlimages/curl -s \
   "http://searxng:8080/search?q=jellyfin&format=json" | head -c 300
 docker port ohara-searxng-1     # 8080/tcp -> 127.0.0.1:8082 only
 dig +short searxng.xdadwal.in   # from a LAN device: 192.168.1.101
@@ -128,23 +147,32 @@ None. The cache is in memory and the settings are in Git.
 
 ## Rollback
 
-Disconnect other projects from the network first; Docker does not remove a network
-in use. Remove the `searxng.DOMAIN` rewrite in the LAN resolver's dashboard and
-restore the previous LAN Nginx file ([LAN services](lan-services.md)). Then remove
-the container and revert the change:
+Remove the `searxng.DOMAIN` rewrite in the LAN resolver's dashboard and restore
+the previous LAN Nginx file ([LAN services](lan-services.md)). Then remove the
+container and revert the change:
 
 ```sh
 docker rm -f ohara-searxng-1
-docker network rm searxng
 ```
+
+A host that ran the first version also has an unused Docker network named
+`searxng`. `scripts/up` moves the container off it but does not delete it; once
+`docker network inspect searxng` lists no container, `docker network rm searxng`
+removes it.
 
 `SEARXNG_SECRET` must also leave `.env`, because an older checkout rejects unknown
 keys.
 
 ## This host
 
-Not deployed yet as of 2026-12-13: the owner has to add `SEARXNG_SECRET`, run
-`scripts/up`, and then the two LAN access commands on the server.
+Deployed on 2026-12-13 at the owner's request: `SEARXNG_SECRET` was appended to
+the private `.env` with the command under [Inputs](#inputs), then `scripts/up`,
+`sudo scripts/lan-proxy --apply` and `scripts/searxng dns`. The same day the owner
+moved it from a network of its own to the main stack's network, so services reach
+it as they reach Radarr; `scripts/up` recreated the container there and the unused
+`searxng` network was removed. No project outside the main stack is connected yet;
+connecting Vegapunk is a separate owner step ([Vegapunk](vegapunk.md)). See
+[verification](verification.md) for what was checked and what is pending.
 
 ## References
 

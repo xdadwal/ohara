@@ -211,10 +211,11 @@ Guide: `docs/lan-services.md`; command: `scripts/lan-proxy`.
 
 Guide: `docs/searxng.md`.
 
-- Web search for other containers (Vegapunk's agent), part of the main stack. It
-  has no login and no rate limit: keep its port on loopback and its hostname
-  LAN-only (owner request, 2026-12-13), never publish it, give it no second
-  network, and put no other Ohara service on the `searxng` network.
+- Web search for other services (Vegapunk's agent first), part of the main stack
+  and, by owner decision on 2026-12-13, on its network like Radarr or Sonarr:
+  containers call `http://searxng:8080`, LAN machines use the hostname. It has
+  no login and no rate limit: keep its port on loopback and its hostname
+  LAN-only, and never publish it. Do not widen the LAN allowlist for it.
 - `SEARXNG_SECRET` is owner-supplied and reaches only this container.
 
 ### Media storage pool

@@ -248,11 +248,6 @@ def validate_model(model, c):
             raise ValueError(f'{name}: unexpected port exposure')
         if service.get('privileged') or service.get('network_mode') == 'host':
             raise ValueError(f'{name}: privileged/host networking is prohibited')
-        # Outside projects join SearXNG's network, so nothing else may be on it.
-        if ('searxng' in service.get('networks', {})) != (name == 'searxng') or (
-            name == 'searxng' and len(service['networks']) != 1
-        ):
-            raise ValueError(f'{name}: only SearXNG may use the searxng network, and no other')
         for volume in service.get('volumes', []):
             if 'docker.sock' in volume.get('source', ''):
                 raise ValueError(f'{name}: Docker socket exposure is prohibited')

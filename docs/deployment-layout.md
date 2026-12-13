@@ -24,7 +24,7 @@ Within the main stack, services that call each other share a group file
 (`compose/stack/media.yaml`); Navidrome, Homepage, OpenSpeedTest and SearXNG
 each have their own. [compose/README.md](../compose/README.md) has the rule and the full
 table. The group files are parts of the one `ohara` project, not projects: they
-share its pin file and, except SearXNG, its network, and `compose/stack.yaml` joins them with
+share its pin file and its network, and `compose/stack.yaml` joins them with
 `include`, which needs Docker Compose 2.20 or newer (`scripts/setup` installs the
 current plugin from Docker's repository). Splitting the file on
 2026-11-25 left every resolved service definition and Compose service hash

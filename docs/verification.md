@@ -2035,3 +2035,77 @@ Repository and disposable checks only, on a local arm64 Mac:
 
 Not done: deployment on the real host, its Nginx route and DNS rewrite
 (`scripts/searxng dns` is covered only by a unit test), and a search from Vegapunk.
+
+### SearXNG deployed on the host (2026-12-13)
+
+Owner request, after the Vegapunk and SearXNG changes were both merged. The
+AdGuard smoke test needed a pause once both names were seeded: it sent 21 queries
+within a second and AdGuard's default limit of 20 per client dropped the last.
+
+On the real host, from the `master` checkout:
+
+- `SEARXNG_SECRET` was appended to `.env` with the command in
+  [SearXNG](searxng.md#inputs), by the owner's instruction and without displaying
+  it. The file stays `0600`, owned by the owner's user.
+- `scripts/up` created only `ohara-searxng-1`; the eleven other containers kept
+  their IDs. `scripts/status` passes for all twelve.
+- `sudo scripts/lan-proxy --apply` backed up the previous file to
+  `/var/backups/ohara/ohara-lan-20261213-143554-cm5yxu71`, installed the baseline
+  and reloaded Nginx; `cmp` against the installed file is silent.
+- `scripts/searxng dns` added the exact rewrite: `searxng.xdadwal.in` answers
+  192.168.1.101 from 192.168.1.105 over UDP and TCP, and `vegapunk` and `health`
+  answer as before.
+
+Verified: the container is healthy, runs as `977:977`, is not privileged and is
+on the `searxng` network only; `docker port` and `ss -ltn` show only
+`127.0.0.1:8082`. A `curlimages/curl` container on network `searxng` got JSON
+results; the same container on `ohara_default` could not reach it.
+
+Checked from the host itself, through the route:
+
+- To 192.168.1.101: `https://searxng.xdadwal.in/` returns 200 with the trusted
+  wildcard certificate, a JSON search returns 27 results and one infobox (one
+  engine unresponsive), and HTTP redirects with 301 to HTTPS.
+- To the host's tailnet address, with forged `X-Forwarded-For` and `X-Real-IP`:
+  403 on HTTPS and on HTTP.
+- The ten other LAN hosts, Seerr and the eight public hostnames answer as before
+  (200 or their usual sign-in redirects).
+
+Pending: a search from a browser on a second LAN device, a request from a network
+outside the LAN, and a search from Vegapunk, which is not connected to the
+network. Rollback: [SearXNG](searxng.md#rollback).
+
+### SearXNG moved to the main stack's network (2026-12-13)
+
+Owner decision the same day: reach SearXNG the way Radarr and Sonarr are reached,
+without a Docker network of its own, because access tied to a separate network
+would not carry over to a later cluster. `compose/stack/searxng.yaml` no longer
+names a network, and `scripts/check` no longer restricts which services share
+one with it. The Nginx baseline is unchanged: the route stays LAN-only with the
+shared allowlist. An interim design that let this host's containers through that
+route was tested in a disposable Nginx container but never applied to the host,
+and is not in this change.
+
+Repository: `tests/verify.sh` passes. `tests/smoke.py` now reads the API from the
+main network; it was not rerun here (it runs in CI).
+
+On the real host, from this checkout, without administrator access:
+
+- `scripts/up` recreated only `ohara-searxng-1`; the eleven other containers kept
+  their IDs. It is healthy, runs as `977:977`, is on `ohara_default` only, and
+  `docker port` and `ss -ltn` still show only `127.0.0.1:8082`. `scripts/status`
+  passes for all twelve.
+- The old `searxng` Docker network had no container left and was removed with
+  `docker network rm searxng`.
+- A `curlimages/curl` container on `ohara_default` got JSON with 26 results from
+  `http://searxng:8080`, and reached `http://radarr:7878` (302) the same way. A
+  container on the default bridge could not resolve the name.
+- A container using `https://searxng.xdadwal.in` gets 403, as it does for
+  `https://radarr.xdadwal.in`: container addresses are outside the LAN allowlist.
+- Through the route, from the host: 200 and a JSON search with results to
+  192.168.1.101; 403 to the tailnet address with a forged `X-Forwarded-For`.
+  `cmp` of the baseline against `/etc/nginx/conf.d/ohara-lan.conf` is silent.
+
+Pending: the items of the entry above, and connecting Vegapunk, which is on its
+own project's network. Rollback: restore `networks: [searxng]` and the named
+network in the Compose file and run `scripts/up`.

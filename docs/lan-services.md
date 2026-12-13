@@ -128,8 +128,9 @@ Vegapunk has a native administrator login, but it holds the Docker socket and ca
 run approved commands on the host, so its route stays LAN-only. Ohara does not
 run it; the route only proxies to its loopback port. See [vegapunk.md](vegapunk.md).
 
-SearXNG has no login or rate limit, so the LAN source restriction is its only access
-control. Its searches are not logged by Nginx. See [searxng.md](searxng.md).
+SearXNG has no login or rate limit, so the LAN source restriction is this route's
+only access control. Containers on the main stack's network call it directly,
+without this route. Its searches are not logged by Nginx. See [searxng.md](searxng.md).
 
 Bambuddy was promoted to public HTTPS on 2026-10-30 with the owner's explicit
 approval. Its independent `ohara-bambuddy.conf` is managed by

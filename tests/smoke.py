@@ -50,8 +50,8 @@ def request(port, hostname, path='/', method='GET', body=None, headers=None, tls
 
 
 def check_searxng(docker, identifier):
-    """Its API answers a container on its own network, and nothing on the main one."""
-    print('Checking the search API and its network...', flush=True)
+    """Its API answers a container on the main network with the configured settings."""
+    print('Checking the search API...', flush=True)
     client = config.images(ROOT / 'versions/stack.env')['SEARXNG_IMAGE']
 
     def fetch(network, path):
@@ -65,14 +65,11 @@ def check_searxng(docker, identifier):
         )
 
     # Upstream engines may refuse a CI address, so require the JSON shape, not hits.
-    answer = fetch(identifier + '-searxng', '/search?q=jellyfin&format=json')
-    assert answer.returncode == 0, 'SearXNG JSON API failed on its own network'
+    answer = fetch(identifier + '_default', '/search?q=jellyfin&format=json')
+    assert answer.returncode == 0, 'SearXNG JSON API failed on the main network'
     assert isinstance(json.loads(answer.stdout)['results'], list)
-    settings = json.loads(fetch(identifier + '-searxng', '/config').stdout)
+    settings = json.loads(fetch(identifier + '_default', '/config').stdout)
     assert settings['safe_search'] == 1 and not settings['limiter']['enabled']
-    assert fetch(identifier + '_default', '/healthz').returncode != 0, (
-        'SearXNG must not be reachable from the main network'
-    )
 
 
 def main():
@@ -122,8 +119,6 @@ def main():
                     ('searxng', 8080),
                 ]
             )
-            # The real network has a fixed name; never join or remove it from a test.
-            + f'\nnetworks:\n  searxng:\n    name: {identifier}-searxng\n'
         )
 
         def compose(args, capture=False, timeout=120):
@@ -621,7 +616,7 @@ def main():
             ).stdout
             assert failed_path not in diagnostic, 'Nginx logged music-client URL credentials'
             print(
-                'PASS: twelve apps, search API isolated from the main network, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
+                'PASS: twelve apps, search API on the main network, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
                 flush=True,
             )
         finally:

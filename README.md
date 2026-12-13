@@ -24,7 +24,7 @@ media settings on another machine, or to migrate private state safely.
 | Prowlarr | Indexer management and sync | Private administration |
 | qBittorrent | Downloads | Private administration |
 | Seerr | Media discovery and requests; successor to Jellyseerr | `seerr.xdadwal.in` after activation; LAN-only on this host |
-| SearXNG | Web search for other containers and LAN browsers; no login | LAN-only searxng.xdadwal.in; loopback 8082 |
+| SearXNG | Web search for other services and LAN browsers; no login | LAN-only searxng.xdadwal.in; loopback 8082 |
 | OpenSpeedTest | Browser-based speed test to this server | `speed.xdadwal.in` after activation |
 | Nginx + Certbot | Reverse proxy, certificates, and renewal | Public TCP 80/443 |
 | Immich (optional separate project) | Personal photos/videos; machine learning disabled | immich.xdadwal.in; owner setup complete |
