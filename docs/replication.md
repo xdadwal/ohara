@@ -122,6 +122,12 @@ three `HEALTHLOG_*` values from the private `.env` unchanged: without the same
 encryption key the database cannot be read. A fresh instance needs new values
 from the owner and a new first account.
 
+For optional Vegapunk, follow [vegapunk.md](vegapunk.md): it is cloned and
+started from its own repository, then linked with `scripts/vegapunk`. To move an
+existing instance, use upstream's back up and restore commands for its data
+volume and recreate the two git-ignored files in its checkout; a fresh instance
+needs a new administrator account from the owner.
+
 For the optional LetterboxdSync plugin (outgoing Letterboxd diary sync, which its
 guide keeps disabled for now), follow
 [jellyfin-letterboxd.md](jellyfin-letterboxd.md) and the reviewed artifact profile.

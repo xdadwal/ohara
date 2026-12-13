@@ -30,6 +30,7 @@ media settings on another machine, or to migrate private state safely.
 | Bambuddy (optional separate project) | Bambu Lab A1 mini management | Public HTTPS bambuddy.xdadwal.in; native login; loopback 8008 |
 | Maintainerr (optional separate project) | Media maintenance; LAN-only administration | maintainerr.xdadwal.in; loopback 6246 |
 | HealthLog (optional separate project) | Family health record; LAN-only | health.xdadwal.in; loopback 3020 |
+| Vegapunk (optional, installed from its own repository) | Host and container web interface with an agent; LAN-only | vegapunk.xdadwal.in; loopback 8000 |
 | ntfy (optional separate project) | Authenticated phone notifications and host alerts | ntfy.xdadwal.in; loopback 2586 |
 | AdGuard Home (optional separate project) | LAN DNS, filtering and local domain rewrites | LAN TCP/UDP 53; private dashboard 3003 (stopped on the xdadwal.in host, which uses a separate device) |
 

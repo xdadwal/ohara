@@ -80,6 +80,7 @@ def initial_config(c, password_hash):
                 'immich',
                 'maintainerr',
                 'health',
+                'vegapunk',
                 'bambuddy',
                 'ntfy',
             )

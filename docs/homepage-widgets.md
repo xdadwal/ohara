@@ -206,12 +206,12 @@ The dashboard uses seven groups selected by the owner:
 - **Media** (first section): Jellyfin and Navidrome.
 - **Arr:** Seerr, Radarr, Sonarr, Lidarr, Maintainerr, Prowlarr and Bazarr.
 - **3D Print:** optional Bambuddy (A1 mini management).
-- **Utility:** ntfy and qBittorrent.
+- **Utility:** ntfy, qBittorrent and optional Vegapunk (host and containers, LAN-only).
 - **Networking:** AdGuard Home and OpenSpeedTest.
 - **Images & Videos:** Immich.
 - **Personal:** optional HealthLog (family health record, LAN-only).
 
-Maintainerr stays with Arr; qBittorrent sits in Utility with ntfy. Media stays
+Maintainerr stays with Arr; qBittorrent sits in Utility with ntfy and Vegapunk. Media stays
 first, followed by 3D Print, Utility, Networking, Images & Videos and Personal
 as columns (`maxGroupColumns: 6`).
 Arr is a wide four-card row below those columns. Smaller displays wrap

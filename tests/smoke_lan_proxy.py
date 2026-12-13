@@ -23,6 +23,7 @@ NAMES = (
     'bazarr',
     'maintainerr',
     'health',
+    'vegapunk',
 )
 
 
@@ -231,7 +232,7 @@ def main():
                 assert status('bambuddy.xdadwal.in', '127.0.0.2', tls) == '403'
                 assert status('bambuddy.xdadwal.in', '127.0.0.2', tls, True) == '403'
             print(
-                'PASS: eight admin proxies, HealthLog and Seerr are LAN-only; six public routes preserved; Bambuddy public and fresh LAN-only onboarding modes verified.'
+                'PASS: eight admin proxies, HealthLog, Vegapunk and Seerr are LAN-only; six public routes preserved; Bambuddy public and fresh LAN-only onboarding modes verified.'
             )
         finally:
             runtime.run(docker + ['rm', '-f', name])

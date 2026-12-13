@@ -33,6 +33,10 @@
         icon: ntfy.png
         href: "https://ntfy.{{HOMEPAGE_VAR_DOMAIN}}"
         description: Server notifications
+    - Vegapunk:
+        icon: mdi-server
+        href: "https://vegapunk.{{HOMEPAGE_VAR_DOMAIN}}"
+        description: Server and containers (local network)
     - qBittorrent:
         icon: qbittorrent.png
         href: "https://qbittorrent.{{HOMEPAGE_VAR_DOMAIN}}"
