@@ -15,8 +15,9 @@ certificate; no shared authentication service or public DNS record is added.
 | https://bazarr.xdadwal.in | 127.0.0.1:6767 |
 | https://maintainerr.xdadwal.in | 127.0.0.1:6246 |
 | https://health.xdadwal.in | 127.0.0.1:3020 (HealthLog, added 2026-12-01; a family application, not an administration tool) |
+| https://searxng.xdadwal.in | 127.0.0.1:8082 (SearXNG, approved 2026-12-13; web search, not an administration tool) |
 
-Fresh AdGuard setup seeds these nine exact names under DOMAIN, pointing to
+Fresh AdGuard setup seeds these ten exact names under DOMAIN, pointing to
 ADGUARD_BIND_IP (192.168.1.101 here). Existing installations retain their settings;
 setup does not overwrite or automatically reconcile existing records. Preserve existing
 rewrites, especially records the operator added; do not replace the entire list or
@@ -63,7 +64,7 @@ if someone supplies a matching Host/SNI or forged forwarding headers. This does
 not require publishing their names in public DNS or forwarding additional ports.
 
 Disposable check: `python3 tests/smoke_lan_proxy.py` runs both actual baseline
-files against fixture backends/certificates, checks the eight administration routes, the HealthLog route and the
+files against fixture backends/certificates, checks the eight administration routes, the HealthLog and SearXNG routes and the
 LAN-only Seerr route, HTTP-to-HTTPS redirects, rejected sources and spoofed headers,
 plus the six public routes. It does not certify a real LAN client's routing or public reachability.
 
@@ -121,6 +122,9 @@ See [maintainerr.md](maintainerr.md).
 HealthLog has native accounts, but it holds health records and its first
 registered account becomes the administrator, so the owner keeps it LAN-only.
 Its route allows 1600 MB uploads for health-data imports. See [healthlog.md](healthlog.md).
+
+SearXNG has no login or rate limit, so the LAN source restriction is its only access
+control. Its searches are not logged by Nginx. See [searxng.md](searxng.md).
 
 Bambuddy was promoted to public HTTPS on 2026-10-30 with the owner's explicit
 approval. Its independent `ohara-bambuddy.conf` is managed by

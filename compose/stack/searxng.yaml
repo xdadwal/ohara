@@ -1,6 +1,6 @@
-# Main stack: SearXNG web search for other containers, not for people. No host port
-# and no Nginx route: only containers on the `searxng` network reach it, at
-# http://searxng:8080. Included by ../stack.yaml; see docs/searxng.md.
+# Main stack: SearXNG web search. Containers on the `searxng` network reach it at
+# http://searxng:8080; browsers on the LAN through the host's LAN-only Nginx route.
+# It has no login, so never publish it. Included by ../stack.yaml; see docs/searxng.md.
 services:
   searxng:
     restart: unless-stopped
@@ -17,6 +17,7 @@ services:
       # Sent to Wikipedia, Wikidata and OpenStreetMap, whose engines need an operator
       # contact to load (general.contact_url).
       SEARXNG_CONTACT_URL: https://${DOMAIN}
+    ports: ["127.0.0.1:8082:8080"]
     networks: [searxng]
     volumes:
       # Relative to this file: the repository's configs/searxng.

@@ -197,7 +197,7 @@ systemctl list-timers ohara-alerts.timer
 sudo journalctl -u ohara-alerts.service -n 30 --no-pager
 ```
 
-The installer records the eleven main services with a loopback port (not SearXNG), ntfy, the Nginx HTTP edge, and the optional Immich,
+The installer records the main services except SearXNG, ntfy, the Nginx HTTP edge, and the optional Immich,
 Bambuddy, Maintainerr and AdGuard projects currently running. Rerun deliberately
 after adding/removing optional services. It copies only the validated ntfy
 publishing credentials, optional read-only printer key and check definitions to root-only `/etc/ohara/alerts.json`;

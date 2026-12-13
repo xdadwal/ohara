@@ -17,6 +17,7 @@ import config
 import credential_fixtures
 import credentials
 import runtime
+import searxng
 
 
 class SearxngTests(unittest.TestCase):
@@ -55,7 +56,10 @@ class SearxngTests(unittest.TestCase):
     def test_container_is_private_unprivileged_and_on_its_own_network(self):
         model = self.model()
         service = model['services']['searxng']
-        self.assertFalse(service.get('ports'))
+        (port,) = service['ports']
+        self.assertEqual(
+            (port['host_ip'], port['published'], port['target']), ('127.0.0.1', '8082', 8080)
+        )
         self.assertEqual(set(service['networks']), {'searxng'})
         self.assertEqual(model['networks']['searxng']['name'], 'searxng')
         self.assertEqual(service['user'], '977:977')
@@ -70,7 +74,7 @@ class SearxngTests(unittest.TestCase):
     def test_exposure_or_shared_network_is_rejected(self):
         model = self.model()
         model['services']['searxng']['ports'] = [
-            {'host_ip': '127.0.0.1', 'published': '8888', 'target': 8080}
+            {'host_ip': '0.0.0.0', 'published': '8082', 'target': 8080}
         ]
         with self.assertRaisesRegex(ValueError, 'unexpected port exposure'):
             runtime.validate_model(model, self.c)
@@ -111,24 +115,28 @@ class SearxngTests(unittest.TestCase):
             credentials.searxng_environment(self.root)
         self.assertNotIn('too-short', str(caught.exception))
 
-    def test_status_uses_container_health(self):
-        for health, expected in [('healthy', 0), ('starting', 1), ('unhealthy', 1), ('', 1)]:
-            rows = [
-                {
-                    'Service': name,
-                    'State': 'running',
-                    'Health': health if name == 'searxng' else '',
-                }
-                for name in runtime.STACK_SERVICES
-            ]
-            with (
-                patch.object(runtime, 'compose', return_value=json.dumps(rows)),
-                patch.object(runtime.urllib.request, 'urlopen') as urlopen,
-                patch('sys.stdout', new=io.StringIO()) as output,
-            ):
-                urlopen.return_value.__enter__.return_value.status = 200
-                self.assertEqual(runtime.status(self.c, self.root), expected, health)
-            self.assertIn('searxng: container=running, HTTP=containers only', output.getvalue())
+    def test_dns_uses_the_exact_lan_name(self):
+        with (
+            patch.object(searxng.adguard, 'ensure_rewrite') as ensure,
+            patch('sys.stdout', new=io.StringIO()),
+        ):
+            searxng.dns(self.c, ROOT)
+        self.assertEqual(ensure.call_args.args[2], 'searxng.xdadwal.in')
+
+    def test_lan_route_guards_before_proxying_and_is_never_public(self):
+        deployed = ROOT / 'configs/nginx/deployed'
+        blocks = (deployed / 'ohara-lan.conf').read_text().split('\nserver {')
+        guard = 'if ($ohara_lan_allowed = 0) { return 403; }'
+        (block,) = [b for b in blocks if 'server_name searxng.xdadwal.in;' in b]
+        self.assertLess(block.index(guard), block.index('proxy_pass http://127.0.0.1:8082;'))
+        self.assertIn('access_log off;', block)
+        self.assertIn('searxng.xdadwal.in', blocks[1])
+        self.assertLess(blocks[1].index(guard), blocks[1].index('return 301'))
+        public = [p for p in deployed.glob('*.conf') if p.name != 'ohara-lan.conf']
+        for path in public + list((ROOT / 'configs/nginx').glob('*.template')):
+            text = path.read_text()
+            self.assertNotIn('8082', text, path.name)
+            self.assertNotIn('searxng', text, path.name)
 
 
 if __name__ == '__main__':

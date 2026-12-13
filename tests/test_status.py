@@ -66,7 +66,6 @@ class StatusTests(unittest.TestCase):
             'searxng',
         ]
         rows = [{'Service': s, 'State': 'running'} for s in services]
-        rows[-1]['Health'] = 'healthy'  # searxng has no host port to probe
         visited = []
 
         def endpoint(request, timeout):
@@ -90,6 +89,7 @@ class StatusTests(unittest.TestCase):
         self.assertIn('http://127.0.0.1:8686/ping', visited)
         self.assertIn('http://127.0.0.1:4533/ping', visited)
         self.assertIn('http://127.0.0.1:6767/', visited)
+        self.assertIn('http://127.0.0.1:8082/healthz', visited)
 
     def test_lidarr_or_bazarr_missing_or_unreachable_fails(self):
         services = [

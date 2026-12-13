@@ -51,7 +51,7 @@ def request(port, hostname, path='/', method='GET', body=None, headers=None, tls
 
 def check_searxng(docker, identifier):
     """Its API answers a container on its own network, and nothing on the main one."""
-    print('Checking the container-only search API...', flush=True)
+    print('Checking the search API and its network...', flush=True)
     client = config.images(ROOT / 'versions/stack.env')['SEARXNG_IMAGE']
 
     def fetch(network, path):
@@ -119,6 +119,7 @@ def main():
                     ('lidarr', 8686),
                     ('bazarr', 6767),
                     ('navidrome', 4533),
+                    ('searxng', 8080),
                 ]
             )
             # The real network has a fixed name; never join or remove it from a test.
@@ -172,6 +173,7 @@ def main():
                     ('lidarr', 8686),
                     ('bazarr', 6767),
                     ('navidrome', 4533),
+                    ('searxng', 8080),
                 ]
             }
             for name, value in ports.items():
@@ -619,7 +621,7 @@ def main():
             ).stdout
             assert failed_path not in diagnostic, 'Nginx logged music-client URL credentials'
             print(
-                'PASS: twelve apps, container-only search API, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
+                'PASS: twelve apps, search API isolated from the main network, media API connections and rerun preservation, Homepage password login/session, media/resource widgets and OpenSpeedTest link, private services and login rate limit, Nginx TLS/routes, and 35 MiB speed upload.',
                 flush=True,
             )
         finally:

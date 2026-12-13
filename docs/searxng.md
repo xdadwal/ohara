@@ -8,16 +8,17 @@ Vegapunk's agent, can search the web through a JSON API. It is part of the main
 stack (`compose/stack/searxng.yaml`) and is operated with `scripts/check`,
 `scripts/up` and `scripts/status`.
 
-It has no login and its rate limiter is off, so it is for containers only: no host
-port, no Nginx route, no hostname, no Homepage card. It is attached to one Docker
-network, `searxng`, and no other Ohara service may use that network;
-`scripts/check` enforces both.
+It has no login and its rate limiter is off, so it must never be public. Its port is
+bound to loopback, and browsers use a LAN-only Nginx route; anyone on the LAN can
+search. It is attached to one Docker network, `searxng`, and no other Ohara service
+may use that network. `scripts/check` enforces the loopback port and the network.
 
 | | |
 |---|---|
 | Docker network | `searxng` (bridge; a fixed name without the project prefix) |
 | Address on that network | `http://searxng:8080` |
 | JSON search | `http://searxng:8080/search?q=QUERY&format=json` |
+| Browser, LAN only | `https://searxng.DOMAIN` (loopback 8082) |
 | Settings | `configs/searxng/settings.yml`, mounted read-only |
 
 The settings change three things from the image's defaults: JSON output is allowed
@@ -55,6 +56,20 @@ scripts/status
 `scripts/up` creates the network and starts the container with the rest of the
 main stack. `scripts/setup` has nothing to prepare for it.
 
+### LAN browser access
+
+On the xdadwal.in host, after the container is healthy:
+
+```sh
+sudo scripts/lan-proxy --apply   # installs the reviewed LAN-only routes, with backup
+scripts/searxng dns              # searxng.DOMAIN -> the server, in the LAN resolver
+```
+
+`dns` adds one exact rewrite to the resolver in use (the device at `DNS_IP` when
+set) with `ADGUARD_PASSWORD`, and refuses to change a conflicting record. No public
+DNS record is needed. The Nginx baseline is specific to this host; see
+[LAN services](lan-services.md) before adapting it.
+
 ## Connecting another Compose project
 
 The network must exist first, so start Ohara's main stack before the other
@@ -91,8 +106,13 @@ results.
 ```sh
 docker run --rm --network searxng curlimages/curl -s \
   "http://searxng:8080/search?q=jellyfin&format=json" | head -c 300
-docker port ohara-searxng-1     # prints nothing: no published port
+docker port ohara-searxng-1     # 8080/tcp -> 127.0.0.1:8082 only
+dig +short searxng.xdadwal.in   # from a LAN device: 192.168.1.101
 ```
+
+Open `https://searxng.xdadwal.in` on a LAN device and search. Then request the
+server's public address with that name from mobile data, which must return 403:
+`curl -k --resolve searxng.xdadwal.in:443:PUBLIC_IP https://searxng.xdadwal.in/`.
 
 The first command prints JSON with a `results` list. Wikipedia and Wikidata answers
 appear under `infoboxes` instead, so a client should read both. A `results` list that is empty or short
@@ -109,7 +129,9 @@ None. The cache is in memory and the settings are in Git.
 ## Rollback
 
 Disconnect other projects from the network first; Docker does not remove a network
-in use. Then remove the container and revert the change:
+in use. Remove the `searxng.DOMAIN` rewrite in the LAN resolver's dashboard and
+restore the previous LAN Nginx file ([LAN services](lan-services.md)). Then remove
+the container and revert the change:
 
 ```sh
 docker rm -f ohara-searxng-1
@@ -121,8 +143,8 @@ keys.
 
 ## This host
 
-Not deployed yet as of 2026-12-13: the owner has to add `SEARXNG_SECRET` and run
-`scripts/up` on the server.
+Not deployed yet as of 2026-12-13: the owner has to add `SEARXNG_SECRET`, run
+`scripts/up`, and then the two LAN access commands on the server.
 
 ## References
 

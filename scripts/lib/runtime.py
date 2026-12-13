@@ -13,7 +13,6 @@ import credentials as credential_files
 
 # The main stack, in the order scripts/status reports it:
 # service -> (loopback host port, container port, local HTTP path that proves it answers).
-# No host port or path: containers only, reported by its container health check.
 STACK_SERVICES = {
     'homepage': (3002, 3000, '/api/healthcheck'),
     'seerr': (5055, 5055, '/api/v1/settings/public'),
@@ -26,7 +25,7 @@ STACK_SERVICES = {
     'bazarr': (6767, 6767, '/'),
     'prowlarr': (9696, 9696, '/'),
     'qbittorrent': (8081, 8081, '/'),
-    'searxng': (None, 8080, None),
+    'searxng': (8082, 8080, '/healthz'),
 }
 # DATA_ROOT directories that containers write as RUN_UID:RUN_GID. Seerr (fixed
 # 1000:1000) and Homepage are checked separately.
@@ -225,7 +224,7 @@ def compose(c, root, args, *, capture=False, timeout=60, docker=None):
 
 def validate_model(model, c):
     expected = {
-        name: {('127.0.0.1', host_port, container_port, 'tcp')} if host_port else set()
+        name: {('127.0.0.1', host_port, container_port, 'tcp')}
         for name, (host_port, container_port, _) in STACK_SERVICES.items()
     }
     services = model['services']
@@ -351,7 +350,7 @@ def status(c, root):
         running = by_name.get(name, {}).get('State') == 'running'
         health = by_name.get(name, {}).get('Health', '')
         http = False
-        if running and port:
+        if running:
             try:
                 request = urllib.request.Request(
                     f'http://127.0.0.1:{port}{path}',
@@ -363,12 +362,10 @@ def status(c, root):
                 http = error.code in (401, 403)  # protected page is reachable
             except (OSError, urllib.error.URLError):
                 pass
-        if port is None:
-            http = running and health == 'healthy'
         good = good and running and http and health not in ('unhealthy', 'starting')
         print(
             f'{name}: container={"running" if running else "stopped/missing"}, '
-            f'HTTP={"containers only" if port is None else "reachable" if http else "unreachable"}, '
+            f'HTTP={"reachable" if http else "unreachable"}, '
             f'health={health or "not configured"}'
         )
     print(

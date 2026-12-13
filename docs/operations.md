@@ -39,7 +39,7 @@ Bootstrap installs an HTTP maintenance/ACME site. On a fresh Nginx installation 
 disables only the package default site just installed by that invocation. If an
 existing site/default listener conflicts, inspect `sudo nginx -t` and resolve it
 manually; setup never disables unrelated preexisting sites. Reserved ports are
-loopback 3000/3002/4533/5055/6767/7878/8081/8096/8686/8989/9696, and host 80/443 for Nginx.
+loopback 3000/3002/4533/5055/6767/7878/8081/8082/8096/8686/8989/9696, and host 80/443 for Nginx.
 
 ## Host media pool
 
@@ -78,7 +78,6 @@ install or enroll it automatically. Public HTTPS remains on the existing network
 - `scripts/check`: also require the local private files and persistent directories.
 - `scripts/up`: validate, then start the local Compose project with a bounded wait.
 - `scripts/status`: bounded container and HTTP checks, nonzero if a service is down.
-  SearXNG has no host port, so its container health is reported instead.
   It does not certify media integration, external access, DNS, or user permissions.
 
 Commands locate the checkout themselves and work from another current directory.
@@ -131,7 +130,7 @@ and update the baseline deliberately; rerunning setup preserves existing HTTPS.
    provider-specific choice if your address changes.
 3. Forward router TCP 80 and 443 to the Ohara LAN IP. Open these host firewall
    ports deliberately while preserving SSH access. Never forward backend ports
-   3000, 3002, 4533, 5055, 6767, 7878, 8081, 8096, 8686, 8989, or 9696. Docker-published ports can bypass UFW; loopback bindings
+   3000, 3002, 4533, 5055, 6767, 7878, 8081, 8082, 8096, 8686, 8989, or 9696. Docker-published ports can bypass UFW; loopback bindings
    are intentional. IPv6 firewalls require separate review before adding AAAA.
 4. Verify the HTTP maintenance response from mobile data. Check ACME challenge
    paths can be fetched externally, including if the router lacks hairpin NAT.
