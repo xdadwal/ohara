@@ -276,6 +276,38 @@ Graphics 620 of an i5-7300U, at `/dev/dri/renderD128` with group `render` (992),
 and the owner selected Intel QuickSync. See
 [verification](verification.md#jellyfin-hardware-transcoding-2026-12-15).
 
+#### Transcoding settings on this host
+
+At the owner's request (2026-12-15) the settings under Dashboard > Playback >
+Transcoding were set for this GPU, a 7th-generation Intel (Kaby Lake). They are
+host-specific: another GPU decodes and encodes a different set of codecs, and a
+codec ticked without hardware support makes such a file fail to convert.
+
+| Setting | Value | Why |
+|---|---|---|
+| Hardware acceleration | Intel QuickSync (QSV) | The owner's selection |
+| Hardware decoding | H264, HEVC, MPEG2, VC1, VP8, VP9, HEVC 10bit, VP9 10bit | What this GPU decodes |
+| Hardware decoding: AV1, HEVC RExt 8/10bit, HEVC RExt 12bit | off | Not supported by this GPU |
+| Hardware encoding | on | H.264 through the GPU |
+| Low-power H.264 and HEVC encoders | off | Jellyfin's default; they need the GPU's HuC firmware loaded, which was not checked here |
+| Allow encoding in HEVC | off | H.264 plays on every client; turn on for better quality at a low bitrate if all clients handle HEVC |
+| Allow encoding in AV1 | off | Not supported by this GPU |
+| Tone mapping | on | HDR video is converted to SDR colours instead of looking washed out; uses OpenCL on the GPU |
+| VPP tone mapping | off | Not relied on for this GPU generation |
+| Throttle transcodes | on | Conversion pauses once it is 180 seconds ahead of playback instead of running the whole file at full speed |
+| Delete segments | off | Default; seeking back needs no new conversion |
+
+Everything else on that page is Jellyfin's default. Trickplay images are not
+generated for any library, so its hardware options are untouched.
+
+The values were written through Jellyfin's API (`GET` and `POST
+/System/Configuration/encoding` with the administrator API key from `.env`),
+which is what the dashboard page does; never edit `encoding.xml` under a running
+server. The settings as they were before are in
+`local/jellyfin-encoding-backups/TIMESTAMP/encoding.json` (private, no secrets);
+posting that file to the same address restores them. A running conversion keeps
+the settings it started with.
+
 ### Storage policy and existing installations
 
 Initial media setup enables automatic torrent management for **new** torrents,

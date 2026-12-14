@@ -2250,11 +2250,25 @@ Real host:
 Not done: `scripts/up` was not run, so a recreation from the new layout has not
 been seen on this host; the equal hash is the evidence that it would change
 nothing. CPU use and temperature during a hardware conversion were not compared
-with the software figures over a whole stream. Jellyfin's dashboard has hardware
-decoding ticked for AV1 and for HEVC RExt, and AV1 encoding allowed; this GPU
-(Kaby Lake) supports none of them, so such a file or client may fail to convert
-until the owner unticks them. Two untracked copies of the original definition,
-`compose/stack/media.yaml.bak-gpu` and `.bak-2026-12-09`, are left in the
-checkout for the owner to remove.
+with the software figures over a whole stream. Two untracked copies of the
+original definition, `compose/stack/media.yaml.bak-gpu` and `.bak-2026-12-09`,
+are left in the checkout for the owner to remove.
+
+Transcoding settings, at the owner's request the same day
+([the table](media.md#transcoding-settings-on-this-host)): the dashboard had
+hardware decoding ticked for AV1 and HEVC RExt and AV1 encoding allowed, none of
+which this GPU supports. Through Jellyfin's API, seven values changed: AV1 and
+the two HEVC RExt decoders off, AV1 and HEVC encoding off, tone mapping on and
+throttling on; every other value was read back unchanged. The previous settings
+are in `local/jellyfin-encoding-backups/20261215-033910-417117/`. Jellyfin was
+not restarted.
+
+- Before turning tone mapping on: inside the container, OpenCL initialised on
+  the GPU ("Intel(R) HD Graphics 620"), and a two-second synthetic 1080p HDR10
+  HEVC clip went through GPU decoding, `tonemap_opencl` and `h264_qsv` without
+  an error (48 frames). This used a hand-written filter chain, not Jellyfin's.
+- Not seen: no conversion has started since the change, so neither a real stream
+  under the new settings, nor a throttled conversion, nor a real HDR title has
+  been observed. The synthetic test was not a speed measurement.
 
 Rollback: [Hardware transcoding](media.md#hardware-transcoding).

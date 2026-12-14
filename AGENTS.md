@@ -185,7 +185,9 @@ Guide: `docs/media.md`. Media services are explicitly approved.
   "Hardware transcoding"); the owner approved it on this host on 2026-12-15. Keep
   the device in `compose/overrides/jellyfin-render.yaml`, never in the shared
   service definition, and map no other device and no privileged mode. The
-  method and codecs are the owner's choice in Jellyfin's dashboard.
+  method and codecs are the owner's choice in Jellyfin's dashboard; this host's
+  values (set at the owner's request, 2026-12-15) are tabled in that guide. Do
+  not tick a codec the GPU lacks or change them without an owner decision.
 
 ### Jellyfin add-ons
 
