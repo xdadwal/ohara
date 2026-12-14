@@ -142,8 +142,14 @@ ratings for that title.
   setup was not rerun for it.
 - Verify: the request dialog has no server, quality, folder or user fields, and a
   request made by a Jellyfin administrator adds no new line to the command above.
-  Setup and testing submit no requests, so this is an owner browser check; it is
-  pending on this host.
+  Setup and testing submit no requests, so this is an owner browser check. On
+  this host a series request made from Jellyfin by an administrator account went
+  through on 2026-12-13 after the change, with no 403 in the log.
+- On this host the plugin has updated itself to 12.19.0.0 while the profile is
+  reviewed for 12.13.0.0, so `scripts/jellyfin-enhanced setup` and `check` stop
+  with "Enhanced version differs from the reviewed profile" (seen 2026-12-13).
+  Reviewing the profile against the newer plugin is pending; until then the
+  dashboard toggle is the only way to change this setting here.
 - To turn the options back on, first give every Jellyfin administrator who
   requests from Jellyfin the Manage Users permission in Seerr (Users > the
   account > Permissions), which is an owner decision. Then set the profile value
