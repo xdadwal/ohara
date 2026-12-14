@@ -32,8 +32,9 @@ The optional projects stay separate from the main one even where they depend on
 it (OrcaSlicer on Bambuddy, Maintainerr on the media group), because each is
 installed, pinned, checked and stopped on its own.
 
-The two files under `overrides/` are main-stack overlays that the scripts add when
-the media pool or the Jellyfin theme is enabled.
+The three files under `overrides/` are main-stack overlays that the scripts add
+when the media pool, the Jellyfin theme or Jellyfin's GPU render device is
+enabled.
 
 ## Rules
 

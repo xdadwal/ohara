@@ -30,7 +30,9 @@ peer connectivity is not configured. No VPN service or routing policy is assumed
 
 Confirm actual media disk capacity, mount, backup destination, and owner email.
 The optional `.env` keys `MEDIA_ROOT` and `JELLYFIN_HOST` default to
-`DATA_ROOT/media` and `tv.DOMAIN` for older configurations. Use a separate
+`DATA_ROOT/media` and `tv.DOMAIN` for older configurations.
+`JELLYFIN_RENDER_DEVICE` is optional too: see
+[Hardware transcoding](#hardware-transcoding). Use a separate
 media mount by setting MEDIA_ROOT explicitly. Its parent must already exist;
 setup does not mount disks or recursively change existing ownership.
 
@@ -212,8 +214,67 @@ Bazarr mounts only `/data/library` read-write, so its Radarr/Sonarr media paths
 match without remote path mappings. Verify it can write subtitle files beside
 movies and episodes. Lidarr and Bazarr have no public admin subdomains.
 
-Hardware transcoding needs a separate GPU/device permission configuration;
-software transcoding is the initial default.
+Software transcoding is the default. [Hardware transcoding](#hardware-transcoding)
+is opt-in.
+
+### Hardware transcoding
+
+Optional. Without it Jellyfin converts video on the CPU (`libx264`), which can
+saturate a small host for the length of a stream. Setting
+`JELLYFIN_RENDER_DEVICE` in `.env` adds `compose/overrides/jellyfin-render.yaml`
+to every main-stack command: it maps that one GPU render node into Jellyfin and
+adds the node's numeric group as a supplementary group. The group is read from
+the device node each time, so it is not configured. Jellyfin stays unprivileged,
+with all capabilities dropped and its usual user. `scripts/check` refuses a
+device on any other service, or any other device on Jellyfin.
+
+Discover the node on the target; do not copy this host's values:
+
+```sh
+ls -l /dev/dri            # the renderD* node and its group
+lscpu | grep 'Model name' # decides which codecs the GPU can decode and encode
+```
+
+The node must be a character device owned by a non-root group (usually
+`render`); the commands stop with a message otherwise.
+
+Apply, with nothing playing (Jellyfin is recreated, which ends its streams):
+
+```sh
+printf 'JELLYFIN_RENDER_DEVICE=/dev/dri/renderD128\n' >> .env  # the node found above
+scripts/check
+scripts/up
+```
+
+`scripts/up` recreates only a service whose definition changed, here Jellyfin.
+Then the owner selects the method in Jellyfin: Dashboard > Playback >
+Transcoding > **Hardware acceleration** (Intel QuickSync for an Intel GPU), with
+hardware decoding ticked only for codecs that GPU supports and hardware encoding
+on. Jellyfin keeps this in `DATA_ROOT/jellyfin/config/encoding.xml`, which
+survives recreation. The device alone changes nothing until that setting is made.
+
+Verify, and report each separately:
+
+```sh
+docker exec ohara-jellyfin-1 ls -l /dev/dri
+docker inspect ohara-jellyfin-1 --format '{{.HostConfig.Devices}} {{.HostConfig.GroupAdd}} {{.HostConfig.Privileged}}'
+```
+
+Then play a title that needs conversion and read the newest
+`DATA_ROOT/jellyfin/log/FFmpeg.Transcode-*.log`: its command line names a
+hardware encoder (`-codec:v:0 h264_qsv` or `hevc_qsv` for QuickSync) instead of
+`libx264`, and it holds no error. A healthy container with the device present is
+not evidence that a stream uses it.
+
+Rollback: set Hardware acceleration to None in the dashboard first (with it
+still selected and no device, conversions fail), remove the
+`JELLYFIN_RENDER_DEVICE` line from `.env`, then `scripts/check` and `scripts/up`.
+
+On this host the owner approved it on 2026-12-15 after software conversion of
+1080p streams held all four cores near 96% and 88 °C. The GPU is the Intel HD
+Graphics 620 of an i5-7300U, at `/dev/dri/renderD128` with group `render` (992),
+and the owner selected Intel QuickSync. See
+[verification](verification.md#jellyfin-hardware-transcoding-2026-12-15).
 
 ### Storage policy and existing installations
 

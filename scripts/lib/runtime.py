@@ -165,6 +165,7 @@ def project_compose(root, compose_file, values, args, *, prefix=None, capture=Fa
 
 
 def compose(c, root, args, *, capture=False, timeout=60, docker=None):
+    import jellyfin_render
     import media_pool
 
     if starts_containers(args):
@@ -179,8 +180,10 @@ def compose(c, root, args, *, capture=False, timeout=60, docker=None):
         | config.IMAGES
         | credential_files.ALL_KEYS
         | credential_files.DERIVED_WIDGET_KEYS
+        | {'JELLYFIN_RENDER_GID'}
     }
     env.update(c)
+    env.update(jellyfin_render.environment(c))
     # Never give Compose the unified dotenv: it would parse/interpolate secrets.
     # Static rendering deliberately uses empty placeholders. Real operations pass
     # only Homepage's allowlisted values and SearXNG's secret through the
@@ -204,7 +207,7 @@ def compose(c, root, args, *, capture=False, timeout=60, docker=None):
             | credential_files.WIDGET_KEYS
             | credential_files.DERIVED_WIDGET_KEYS
             | credential_files.SEARXNG_KEYS
-            | {'COMPOSE_DISABLE_ENV_FILE'}
+            | {'COMPOSE_DISABLE_ENV_FILE', 'JELLYFIN_RENDER_GID'}
         )
         prefix = prefix[:2] + ['--preserve-env=' + ','.join(sorted(allowed))] + prefix[2:]
     command = prefix + [
@@ -218,7 +221,12 @@ def compose(c, root, args, *, capture=False, timeout=60, docker=None):
     ]
     import jellyfin_theme
 
-    command += media_pool.override(c, root) + jellyfin_theme.override(c, root) + args
+    command += (
+        media_pool.override(c, root)
+        + jellyfin_theme.override(c, root)
+        + jellyfin_render.override(c, root)
+        + args
+    )
     return run(command, capture=capture, timeout=timeout, env=env)
 
 
@@ -251,6 +259,10 @@ def validate_model(model, c):
         for volume in service.get('volumes', []):
             if 'docker.sock' in volume.get('source', ''):
                 raise ValueError(f'{name}: Docker socket exposure is prohibited')
+        render = c.get('JELLYFIN_RENDER_DEVICE') if name == 'jellyfin' else None
+        devices = [(d.get('source'), d.get('target')) for d in service.get('devices', [])]
+        if devices != ([(render, render)] if render else []):
+            raise ValueError(f'{name}: only the configured Jellyfin render device may be mapped')
 
 
 def require_full_stack_inputs(root):
