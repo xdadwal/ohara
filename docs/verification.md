@@ -2173,3 +2173,39 @@ the twelve main-stack applications and 22 containers are running, as before.
 
 Rollback: on a host without `DNS_IP`, `scripts/adguard up` recreates the
 container from the kept data. Here that command refuses to run by design.
+
+### Vegapunk upgraded from 0.4.0 to 0.5.0 (2026-12-14)
+
+Owner request. Upstream tagged `v0.5.0` (commit `dfd09f7`) and its release
+workflow passed. 0.5.0 lets the agent read a linked repository's pull requests
+and open a linked repository's GitHub pages; the changelog lists no breaking
+change. Between `v0.4.0` and `v0.5.0`, `compose.yaml` changes only the default
+image tag and `scripts/setup.sh` is unchanged; no file of the release is a
+database migration.
+
+Followed [Vegapunk](vegapunk.md#existing-installations): with the container
+stopped, the data volume was archived to `~/vegapunk-backup-0.4.0-20261214.tar`
+(mode 0600, 39 MB; it lists `vegapunk.db` and `secret.key`; listed, not
+restored), then `git pull --ff-only` and `sh scripts/setup.sh` as uid 1000.
+`setup.sh` pulled the published image and printed no token. The earlier archives
+were left in place. No password, AI provider key or access token was handled.
+
+Real host, verified: `python -m vegapunk version` prints 0.5.0; the container
+runs `ghcr.io/xdadwal/vegapunk:0.5.0`, whose labels give version 0.5.0 and
+revision `dfd09f7`; it is healthy with no restarts, not privileged, runs as
+`1000:1000`, and is on `vegapunk_default` and `ohara_default`; `ss -ltn` shows
+only `127.0.0.1:8000`; `scripts/vegapunk status` passes; the container log has no
+error or traceback; Vegapunk's checkout is clean and its two git-ignored files
+are present. From inside the container, `http://searxng:8080` returned a JSON
+search with 20 results. Through the route, from the host: 200 with the trusted
+certificate, `/api/health` 200 and a tokenless POST to `/mcp` 401 to
+192.168.1.101; 403 for all three to the tailnet address.
+
+Not done: the image's build provenance was not checked (the installed `gh` has no
+`attestation` command). The owner's sign-in under 0.5.0 is pending, and neither
+new agent feature was exercised. Whether web search is switched on was not
+looked at: that setting is the owner's.
+
+Rollback: check out `v0.4.0` in `~/vegapunk` and restore the archive with
+upstream's "Restore" steps, which delete the current volume and so need the
+owner's decision.
