@@ -2272,3 +2272,46 @@ not restarted.
   been observed. The synthetic test was not a speed measurement.
 
 Rollback: [Hardware transcoding](media.md#hardware-transcoding).
+
+### Jellyfin Still Watching Prompt default (2026-12-15)
+
+The owner asked for the Still Watching Prompt to be on for every user, at the
+Long preset (5 episodes or 150 minutes), with each person free to change it.
+Jellyfin 12.4 has no server default for it, so the theme overlay now serves a
+small script that sets it; see
+[Still Watching Prompt default](jellyfin-theme.md#still-watching-prompt-default).
+
+Checked in the web bundle of the running `jellyfin/jellyfin:12.4` image: the
+setting is read with `get('stillWatchingPrompt', false)`, falls back to
+`disabled`, and is stored in local storage as `USERID-stillWatchingPrompt`; the
+presets are `short`, `default`, `long` and `veryLong`.
+
+Applied on this host:
+
+- `JELLYFIN_STILL_WATCHING=long` was appended to the private `.env` (mode 0600
+  kept). `scripts/check` then stopped with "JELLYFIN_STILL_WATCHING changed: run
+  scripts/jellyfin-theme refresh", as intended.
+- `scripts/jellyfin-theme refresh`, with no playback session open, rebuilt the
+  overlay and recreated only Jellyfin.
+
+Verified afterwards:
+
+- `/web/index.html` carries the Spotlight tag and one
+  `data-ohara-still-watching="long"` tag; `/web/ui/ohara-defaults.js` returns
+  200 and is byte-identical to `configs/jellyfin/web-defaults.js`, on loopback
+  and through `https://tv.xdadwal.in` from the LAN.
+- The container is healthy with 0 restarts, not privileged, still has
+  `/dev/dri/renderD128` and group 992, the same five mounts (the two web ones
+  read-only) and the same Compose configuration hash as before. The
+  transcoding settings read back unchanged.
+- `scripts/jellyfin-theme check`, `scripts/check` and `scripts/status` pass;
+  the Jellyfin log has no error line since the recreate.
+- `tests/verify.sh` passes.
+- The script was run once in Node against a simulated browser store: a user
+  with no saved choice gets `long`; saved `disabled` and `short` are kept;
+  nothing is written when signed out, for an unknown preset or with unreadable
+  storage; a sign-in after page load is picked up on the next navigation.
+
+Pending: the owner has not yet confirmed in a real browser that Settings >
+Playback shows the Long preset after a reload, or that the prompt appears
+after five episodes. Native apps are not covered.

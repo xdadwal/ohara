@@ -15,6 +15,7 @@ and they are edited differently:
 | `homepage/` | Seed for `DATA_ROOT/homepage` | `scripts/setup`; service commands merge their own cards later | [homepage-widgets](../docs/homepage-widgets.md) |
 | `immich/immich.json` | Rendered into Immich's configuration file | `scripts/immich` | [immich](../docs/immich.md), [immich-google-oauth](../docs/immich-google-oauth.md) |
 | `jellyfin/abyss/` | Pinned theme assets, copied to `DATA_ROOT/jellyfin-theme` | `scripts/jellyfin-theme` | [jellyfin-theme](../docs/jellyfin-theme.md) |
+| `jellyfin/web-defaults.js` | Optional Still Watching Prompt default, copied to `DATA_ROOT/jellyfin-theme/ui` when `JELLYFIN_STILL_WATCHING` is set | `scripts/jellyfin-theme` | [jellyfin-theme](../docs/jellyfin-theme.md#still-watching-prompt-default) |
 | `jellyfin/enhanced-qol.json` | Reviewed plugin profile, applied through the API | `scripts/jellyfin-enhanced` | [jellyfin-enhanced](../docs/jellyfin-enhanced.md) |
 | `jellyfin/letterboxd-sync.json` | Reviewed plugin release and checksum | `scripts/jellyfin-letterboxd` | [jellyfin-letterboxd](../docs/jellyfin-letterboxd.md) |
 | `media/ohara.json` | Indexer and renaming profile, applied through the APIs | `scripts/media-setup --profile ohara` | [media](../docs/media.md) |

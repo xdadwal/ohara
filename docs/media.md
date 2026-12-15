@@ -32,7 +32,8 @@ Confirm actual media disk capacity, mount, backup destination, and owner email.
 The optional `.env` keys `MEDIA_ROOT` and `JELLYFIN_HOST` default to
 `DATA_ROOT/media` and `tv.DOMAIN` for older configurations.
 `JELLYFIN_RENDER_DEVICE` is optional too: see
-[Hardware transcoding](#hardware-transcoding). Use a separate
+[Hardware transcoding](#hardware-transcoding). So is `JELLYFIN_STILL_WATCHING`:
+see [Still Watching Prompt default](jellyfin-theme.md#still-watching-prompt-default). Use a separate
 media mount by setting MEDIA_ROOT explicitly. Its parent must already exist;
 setup does not mount disks or recursively change existing ownership.
 

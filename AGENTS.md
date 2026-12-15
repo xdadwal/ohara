@@ -195,6 +195,9 @@ Guide: `docs/media.md`. Media services are explicitly approved.
   approved optional Abyss theme includes a persistent read-only web overlay and
   Spotlight. Preserve existing branding and user preferences. Refresh the generated
   index after changing its image pin; do not patch a running container's web files.
+  Optional `JELLYFIN_STILL_WATCHING` makes the overlay set a default Still
+  Watching Prompt for users with no saved choice (`long` on this host, owner
+  request 2026-12-15); never overwrite a choice a user saved.
 - Enhanced plugin (`scripts/jellyfin-enhanced`, `docs/jellyfin-enhanced.md`): the
   owner-installed Enhanced plugin is configured with the script; preserve its
   private integrations and unrelated personal preferences. The owner-approved
