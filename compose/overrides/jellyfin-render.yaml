@@ -1,0 +1,8 @@
+# Only included when JELLYFIN_RENDER_DEVICE is configured (docs/media.md,
+# "Hardware transcoding"). The group is read from the device node at run time.
+services:
+  jellyfin:
+    devices:
+      - ${JELLYFIN_RENDER_DEVICE}:${JELLYFIN_RENDER_DEVICE}
+    group_add:
+      - "${JELLYFIN_RENDER_GID}"

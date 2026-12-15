@@ -30,7 +30,9 @@ peer connectivity is not configured. No VPN service or routing policy is assumed
 
 Confirm actual media disk capacity, mount, backup destination, and owner email.
 The optional `.env` keys `MEDIA_ROOT` and `JELLYFIN_HOST` default to
-`DATA_ROOT/media` and `tv.DOMAIN` for older configurations. Use a separate
+`DATA_ROOT/media` and `tv.DOMAIN` for older configurations.
+`JELLYFIN_RENDER_DEVICE` is optional too: see
+[Hardware transcoding](#hardware-transcoding). Use a separate
 media mount by setting MEDIA_ROOT explicitly. Its parent must already exist;
 setup does not mount disks or recursively change existing ownership.
 
@@ -212,8 +214,118 @@ Bazarr mounts only `/data/library` read-write, so its Radarr/Sonarr media paths
 match without remote path mappings. Verify it can write subtitle files beside
 movies and episodes. Lidarr and Bazarr have no public admin subdomains.
 
-Hardware transcoding needs a separate GPU/device permission configuration;
-software transcoding is the initial default.
+Software transcoding is the default. [Hardware transcoding](#hardware-transcoding)
+is opt-in.
+
+### Hardware transcoding
+
+Optional. Without it Jellyfin converts video on the CPU (`libx264`), which can
+saturate a small host for the length of a stream. Setting
+`JELLYFIN_RENDER_DEVICE` in `.env` adds `compose/overrides/jellyfin-render.yaml`
+to every main-stack command: it maps that one GPU render node into Jellyfin and
+adds the node's numeric group as a supplementary group. The group is read from
+the device node each time, so it is not configured. Jellyfin stays unprivileged,
+with all capabilities dropped and its usual user. `scripts/check` refuses a
+device on any other service, or any other device on Jellyfin.
+
+Discover the node on the target; do not copy this host's values:
+
+```sh
+ls -l /dev/dri            # the renderD* node and its group
+lscpu | grep 'Model name' # decides which codecs the GPU can decode and encode
+```
+
+The node must be a character device owned by a non-root group (usually
+`render`); the commands stop with a message otherwise.
+
+Apply, with nothing playing (Jellyfin is recreated, which ends its streams):
+
+```sh
+printf 'JELLYFIN_RENDER_DEVICE=/dev/dri/renderD128\n' >> .env  # the node found above
+scripts/check
+scripts/up
+```
+
+`scripts/up` recreates only a service whose definition changed, here Jellyfin.
+Then the owner selects the method in Jellyfin: Dashboard > Playback >
+Transcoding > **Hardware acceleration** (Intel QuickSync for an Intel GPU), with
+hardware decoding ticked only for codecs that GPU supports and hardware encoding
+on. Jellyfin keeps this in `DATA_ROOT/jellyfin/config/encoding.xml`, which
+survives recreation. The device alone changes nothing until that setting is made.
+
+Verify, and report each separately:
+
+```sh
+docker exec ohara-jellyfin-1 ls -l /dev/dri
+docker inspect ohara-jellyfin-1 --format '{{.HostConfig.Devices}} {{.HostConfig.GroupAdd}} {{.HostConfig.Privileged}}'
+```
+
+Then play a title that needs conversion and read the newest
+`DATA_ROOT/jellyfin/log/FFmpeg.Transcode-*.log`: its command line names a
+hardware encoder (`-codec:v:0 h264_qsv` or `hevc_qsv` for QuickSync) instead of
+`libx264`, and it holds no error. A healthy container with the device present is
+not evidence that a stream uses it.
+
+Rollback: set Hardware acceleration to None in the dashboard first (with it
+still selected and no device, conversions fail), remove the
+`JELLYFIN_RENDER_DEVICE` line from `.env`, then `scripts/check` and `scripts/up`.
+
+On this host the owner approved it on 2026-12-15 after software conversion of
+1080p streams held all four cores near 96% and 88 °C. The GPU is the Intel HD
+Graphics 620 of an i5-7300U, at `/dev/dri/renderD128` with group `render` (992),
+and the owner selected Intel QuickSync. See
+[verification](verification.md#jellyfin-hardware-transcoding-2026-12-15).
+
+#### Transcoding settings on this host
+
+At the owner's request (2026-12-15) the settings under Dashboard > Playback >
+Transcoding were set for this GPU, a 7th-generation Intel (Kaby Lake). They are
+host-specific: another GPU decodes and encodes a different set of codecs, and a
+codec ticked without hardware support makes such a file fail to convert.
+
+| Setting | Value | Why |
+|---|---|---|
+| Hardware acceleration | Intel QuickSync (QSV) | The owner's selection |
+| Hardware decoding | H264, HEVC, MPEG2, VC1, VP8, VP9, HEVC 10bit, VP9 10bit | What this GPU decodes |
+| Hardware decoding: AV1, HEVC RExt 8/10bit, HEVC RExt 12bit | off | Not supported by this GPU |
+| Hardware encoding | on | H.264 through the GPU |
+| Low-power H.264 and HEVC encoders | off | Jellyfin's default; they need the GPU's HuC firmware loaded, which was not checked here |
+| Allow encoding in HEVC | off | H.264 plays on every client; turn on for better quality at a low bitrate if all clients handle HEVC |
+| Allow encoding in AV1 | off | Not supported by this GPU |
+| Tone mapping | on | HDR video is converted to SDR colours instead of looking washed out; uses OpenCL on the GPU |
+| VPP tone mapping | off | Not relied on for this GPU generation |
+| Throttle transcodes | on | Conversion pauses once it is 180 seconds ahead of playback instead of running the whole file at full speed |
+| Delete segments | off | Default; seeking back needs no new conversion |
+
+Everything else on that page is Jellyfin's default. Trickplay images are not
+generated for any library, so its hardware options are untouched.
+
+The values were written through Jellyfin's API (`GET` and `POST
+/System/Configuration/encoding` with the administrator API key from `.env`),
+which is what the dashboard page does; never edit `encoding.xml` under a running
+server. The settings as they were before are in
+`local/jellyfin-encoding-backups/TIMESTAMP/encoding.json` (private, no secrets);
+posting that file to the same address restores them. A running conversion keeps
+the settings it started with.
+
+#### A browser freezes a few seconds into an HEVC title
+
+Seen on this host on 2026-12-15 in Firefox: playback stopped at the end of the
+first segment (about 10 seconds in) on two HEVC titles, while a native app
+played the same file. Jellyfin was sending the HEVC video unconverted, which the
+web client asks for when its **Prefer fMP4-HLS Media Container** setting is on
+(the default in Firefox, Chrome, Edge and Safari). The server was delivering
+every segment at once, so no server setting was changed.
+
+Fix, in the affected browser: user menu > Settings > Playback, untick **Prefer
+fMP4-HLS Media Container**, save and reload. Jellyfin then converts HEVC to
+H.264 for that browser, on the GPU where hardware transcoding is set up. The
+setting is stored in that browser only. The owner confirmed that Firefox plays
+normally after it.
+
+To tell this from a server fault, read the newest
+`DATA_ROOT/jellyfin/log/FFmpeg.DirectStream-*.log`: `-codec:v:0 copy` with a
+steadily advancing `time=` means the server did its part.
 
 ### Storage policy and existing installations
 

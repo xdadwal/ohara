@@ -2209,3 +2209,66 @@ looked at: that setting is the owner's.
 Rollback: check out `v0.4.0` in `~/vegapunk` and restore the archive with
 upstream's "Restore" steps, which delete the current volume and so need the
 owner's decision.
+
+### Jellyfin hardware transcoding (2026-12-15)
+
+Owner decision. Vegapunk's agent diagnosed software conversion (`libx264`) of a
+1080p stream holding all four cores near 96% and the package at 88 °C (its
+finding 12), and the owner approved its fix. The fix added the render device and
+`group_add: "992"` to the `jellyfin` service in `compose/stack/media.yaml`,
+recreated only Jellyfin through `runtime.compose`, and left the change
+uncommitted. The owner then selected Intel QuickSync in Jellyfin's dashboard.
+
+This change moves that into the opt-in
+[`JELLYFIN_RENDER_DEVICE`](media.md#hardware-transcoding) setting: the shared
+service definition is as before, and the device and its group come from
+`compose/overrides/jellyfin-render.yaml`. A device and group written into the
+shared definition would stop Jellyfin from starting on a host without that node,
+including the container smoke test.
+
+`tests/verify.sh` passes. `tests/test_jellyfin_render.py` covers the setting's
+validation, the group read from the node, the refusals, that only Jellyfin gains
+the device and group while every other service is unchanged, and the model check.
+
+Real host:
+
+- The line `JELLYFIN_RENDER_DEVICE=/dev/dri/renderD128` was appended to the
+  private `.env` (mode 0600 kept).
+- No container was recreated for this change. `docker compose config --hash
+  jellyfin`, rendered through `runtime.compose` from the new layout, equals the
+  running container's `com.docker.compose.config-hash` label, as it did from
+  Vegapunk's edited file before the move.
+- The container has `/dev/dri/renderD128` (group 992) and supplementary group
+  992, runs as `1000:1000`, is not privileged, keeps `cap_drop: ALL` and
+  `no-new-privileges`, and is healthy.
+- Two streams played after the dashboard setting used the GPU: the conversion
+  logs name `h264_qsv` (3.4 times playback speed) and then, with hardware
+  decoding on, `hevc_qsv` (6.5 times), with no error line. The last
+  conversion before the fix used `libx264` at 2.2 times.
+- `scripts/check` and `scripts/status` pass.
+
+Not done: `scripts/up` was not run, so a recreation from the new layout has not
+been seen on this host; the equal hash is the evidence that it would change
+nothing. CPU use and temperature during a hardware conversion were not compared
+with the software figures over a whole stream. Two untracked copies of the
+original definition, `compose/stack/media.yaml.bak-gpu` and `.bak-2026-12-09`,
+are left in the checkout for the owner to remove.
+
+Transcoding settings, at the owner's request the same day
+([the table](media.md#transcoding-settings-on-this-host)): the dashboard had
+hardware decoding ticked for AV1 and HEVC RExt and AV1 encoding allowed, none of
+which this GPU supports. Through Jellyfin's API, seven values changed: AV1 and
+the two HEVC RExt decoders off, AV1 and HEVC encoding off, tone mapping on and
+throttling on; every other value was read back unchanged. The previous settings
+are in `local/jellyfin-encoding-backups/20261215-033910-417117/`. Jellyfin was
+not restarted.
+
+- Before turning tone mapping on: inside the container, OpenCL initialised on
+  the GPU ("Intel(R) HD Graphics 620"), and a two-second synthetic 1080p HDR10
+  HEVC clip went through GPU decoding, `tonemap_opencl` and `h264_qsv` without
+  an error (48 frames). This used a hand-written filter chain, not Jellyfin's.
+- Not seen: no conversion has started since the change, so neither a real stream
+  under the new settings, nor a throttled conversion, nor a real HDR title has
+  been observed. The synthetic test was not a speed measurement.
+
+Rollback: [Hardware transcoding](media.md#hardware-transcoding).

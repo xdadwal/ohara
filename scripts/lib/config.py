@@ -48,6 +48,7 @@ KEYS = (
         'MEDIA_ROOT',
         'MEDIA_POOL_MOUNT',
         'JELLYFIN_HOST',
+        'JELLYFIN_RENDER_DEVICE',
         'HOMEPAGE_HOST',
         'PORTFOLIO_PORT',
         'NAVIDROME_HOST',
@@ -55,6 +56,8 @@ KEYS = (
 )
 HOST = re.compile(r'(?=.{1,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\Z')
 PATH = re.compile(r'/[a-zA-Z0-9_./-]+\Z')
+# The GPU render node Jellyfin may use for hardware transcoding; see docs/media.md.
+RENDER_DEVICE = re.compile(r'/dev/dri/renderD\d{3}\Z')
 IMAGES = {
     'SEERR_IMAGE',
     'SPEED_IMAGE',
@@ -122,6 +125,7 @@ def load(path):
             'MEDIA_ROOT',
             'MEDIA_POOL_MOUNT',
             'JELLYFIN_HOST',
+            'JELLYFIN_RENDER_DEVICE',
             'LAN_IP',
             'FILES_ROOT',
             'FILES_HOST',
@@ -146,6 +150,10 @@ def load(path):
             or values['DNS_IP'] == values.get('ADGUARD_BIND_IP')
         ):
             raise ValueError('DNS_IP must be the private LAN address of another device')
+    if 'JELLYFIN_RENDER_DEVICE' in values and not RENDER_DEVICE.fullmatch(
+        values['JELLYFIN_RENDER_DEVICE']
+    ):
+        raise ValueError('JELLYFIN_RENDER_DEVICE must be a render node such as /dev/dri/renderD128')
     if values.get('NTFY_ALLOW_SHORT_PASSWORD', 'false') not in {'true', 'false'}:
         raise ValueError('NTFY_ALLOW_SHORT_PASSWORD must be true or false')
     ai_hosts = values['HEALTHLOG_AI_HOSTS'].split(',') if 'HEALTHLOG_AI_HOSTS' in values else []

@@ -15,9 +15,11 @@ ignored/private. The scripts resolve their repository root themselves.
 | Health record | `compose/healthlog.yaml` | `versions/healthlog.env` | `scripts/healthlog` |
 | Notifications | `compose/ntfy.yaml` | `versions/ntfy.env` | `scripts/ntfy` |
 
-Reusable main-stack overrides live in `compose/overrides/media-pool.yaml` and
-`compose/overrides/jellyfin-theme.yaml`. Their helpers include them only when the
-existing media-pool/theme policy enables them. They do not define standalone
+Reusable main-stack overrides live in `compose/overrides/media-pool.yaml`,
+`compose/overrides/jellyfin-theme.yaml` and
+`compose/overrides/jellyfin-render.yaml`. Their helpers include them only when the
+existing media-pool/theme policy or the `JELLYFIN_RENDER_DEVICE` setting enables
+them. They do not define standalone
 projects or require separate pin manifests.
 
 Within the main stack, services that call each other share a group file

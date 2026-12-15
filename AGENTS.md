@@ -181,6 +181,13 @@ Guide: `docs/media.md`. Media services are explicitly approved.
   bounded HD-1080p policy. Size definitions affect all profiles, and every Radarr
   quality carries the movie maximum (owner request, 2026-12-03); preserve existing
   files and do not search/redownload to enforce future acquisition preferences.
+- Hardware transcoding is opt-in through `JELLYFIN_RENDER_DEVICE` (`docs/media.md`,
+  "Hardware transcoding"); the owner approved it on this host on 2026-12-15. Keep
+  the device in `compose/overrides/jellyfin-render.yaml`, never in the shared
+  service definition, and map no other device and no privileged mode. The
+  method and codecs are the owner's choice in Jellyfin's dashboard; this host's
+  values (set at the owner's request, 2026-12-15) are tabled in that guide. Do
+  not tick a codec the GPU lacks or change them without an owner decision.
 
 ### Jellyfin add-ons
 
