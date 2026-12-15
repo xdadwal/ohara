@@ -308,6 +308,25 @@ server. The settings as they were before are in
 posting that file to the same address restores them. A running conversion keeps
 the settings it started with.
 
+#### A browser freezes a few seconds into an HEVC title
+
+Seen on this host on 2026-12-15 in Firefox: playback stopped at the end of the
+first segment (about 10 seconds in) on two HEVC titles, while a native app
+played the same file. Jellyfin was sending the HEVC video unconverted, which the
+web client asks for when its **Prefer fMP4-HLS Media Container** setting is on
+(the default in Firefox, Chrome, Edge and Safari). The server was delivering
+every segment at once, so no server setting was changed.
+
+Fix, in the affected browser: user menu > Settings > Playback, untick **Prefer
+fMP4-HLS Media Container**, save and reload. Jellyfin then converts HEVC to
+H.264 for that browser, on the GPU where hardware transcoding is set up. The
+setting is stored in that browser only. The owner confirmed that Firefox plays
+normally after it.
+
+To tell this from a server fault, read the newest
+`DATA_ROOT/jellyfin/log/FFmpeg.DirectStream-*.log`: `-codec:v:0 copy` with a
+steadily advancing `time=` means the server did its part.
+
 ### Storage policy and existing installations
 
 Initial media setup enables automatic torrent management for **new** torrents,
