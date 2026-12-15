@@ -53,6 +53,90 @@ class ThemeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             theme.inject('not a web index')
 
+    def test_still_watching_default_is_one_optional_marked_script(self):
+        original = '<html><body><script src="main.js"></script></body></html>'
+        plain = theme.inject(original)
+        self.assertNotIn('ohara', plain)
+        result = theme.inject(original, 'long')
+        self.assertEqual(result.count('data-abyss-spotlight'), 1)
+        self.assertEqual(result.count('data-ohara-still-watching="long"'), 1)
+        self.assertIn('src="ui/' + theme.DEFAULTS + '"', result)
+        self.assertEqual(theme.inject(result, 'long'), result)
+        self.assertEqual(theme.inject(result, 'short').count('data-ohara-still-watching'), 1)
+        self.assertEqual(theme.inject(result), plain)
+        with self.assertRaises(ValueError):
+            theme.inject(original, 'long"></script><script>alert(1)')
+        script = (ROOT / theme.DEFAULTS_SOURCE).read_text()
+        for preset in config.STILL_WATCHING:
+            self.assertIn("'" + preset + "'", script)
+        self.assertIn('=== null', script)  # never overwrite a saved choice
+
+    def test_still_watching_setting_is_validated(self):
+        text = (ROOT / '.env.example').read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / '.env'
+            path.write_text(text)
+            self.assertNotIn('JELLYFIN_STILL_WATCHING', config.load(path))
+            for value in config.STILL_WATCHING:
+                path.write_text(text + '\nJELLYFIN_STILL_WATCHING=' + value + '\n')
+                self.assertEqual(config.load(path)['JELLYFIN_STILL_WATCHING'], value)
+            for value in ['disabled', 'Long', 'verylong', '5']:
+                path.write_text(text + '\nJELLYFIN_STILL_WATCHING=' + value + '\n')
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    config.load(path)
+
+    def test_overlay_follows_the_still_watching_setting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory) / 'jellyfin-theme'
+            (base / 'ui').mkdir(parents=True)
+            c = {'DATA_ROOT': directory}
+            wanted = dict(c, JELLYFIN_STILL_WATCHING='long')
+            self.assertEqual(theme.files(c), theme.FILES)
+            self.assertEqual(theme.files(wanted), theme.FILES + (theme.DEFAULTS,))
+
+            def install(config_values, preset=None):
+                names = ['index.html'] + ['ui/' + name for name in theme.files(config_values)]
+                for name in names:
+                    (base / name).write_bytes(b'fixture')
+                manifest = {
+                    'schema': 1,
+                    'enabled': True,
+                    'image': config.images(ROOT / 'versions/stack.env')['JELLYFIN_IMAGE'],
+                    'files': {name: hashlib.sha256(b'fixture').hexdigest() for name in names},
+                }
+                if preset:
+                    manifest['still_watching'] = preset
+                (base / 'manifest.json').write_text(json.dumps(manifest))
+
+            override = ['-f', str(ROOT / 'compose/overrides/jellyfin-theme.yaml')]
+            # An overlay built before the setting existed keeps working without it.
+            install(c)
+            self.assertEqual(theme.override(c, ROOT), override)
+            # Setting, changing or removing it needs a rebuild before the next start.
+            with self.assertRaisesRegex(ValueError, 'jellyfin-theme refresh'):
+                theme.override(wanted, ROOT)
+            install(wanted, 'long')
+            self.assertEqual(theme.override(wanted, ROOT), override)
+            with self.assertRaisesRegex(ValueError, 'jellyfin-theme refresh'):
+                theme.override(dict(c, JELLYFIN_STILL_WATCHING='short'), ROOT)
+            with self.assertRaisesRegex(ValueError, 'jellyfin-theme refresh'):
+                theme.override(c, ROOT)
+
+    def test_refresh_recreates_only_an_enabled_overlay_and_skips_branding(self):
+        for enabled in (True, False):
+            with (
+                self.subTest(enabled=enabled),
+                patch.object(theme, 'prepare', return_value={'enabled': enabled}) as prepare,
+                patch.object(theme, '_recreate') as recreate,
+                patch.object(theme, 'apply') as apply,
+                patch.object(theme, 'client') as client,
+            ):
+                theme.refresh({'DATA_ROOT': '/unused'}, ROOT)
+                prepare.assert_called_once_with({'DATA_ROOT': '/unused'}, ROOT)
+                self.assertEqual(recreate.call_count, 1 if enabled else 0)
+                apply.assert_not_called()
+                client.assert_not_called()
+
     def test_enabled_overlay_rejects_image_drift_and_changed_files(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory) / 'jellyfin-theme'

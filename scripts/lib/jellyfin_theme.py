@@ -19,6 +19,14 @@ FILES = ('abyss.css', 'abyss-je.css', 'spotlight.html', 'spotlight.css', 'spotli
 START = '/* OHARA ABYSS START */'
 END = '/* OHARA ABYSS END */'
 TAG = '<script src="ui/spotlight-loader.js" data-abyss-spotlight></script>'
+# Ohara's own optional script: a default for the web client's Still Watching Prompt.
+DEFAULTS = 'ohara-defaults.js'
+DEFAULTS_SOURCE = 'configs/jellyfin/web-defaults.js'
+
+
+def files(c):
+    """Names served from ui/ for this configuration."""
+    return FILES + ((DEFAULTS,) if c.get('JELLYFIN_STILL_WATCHING') else ())
 
 
 def safe(path):
@@ -49,7 +57,12 @@ def override(c, root):
         raise ValueError(
             'Jellyfin image changed: run scripts/jellyfin-theme install to refresh its web overlay'
         )
-    expected = {'index.html'} | {'ui/' + name for name in FILES}
+    if manifest.get('still_watching') != c.get('JELLYFIN_STILL_WATCHING'):
+        raise ValueError(
+            'JELLYFIN_STILL_WATCHING changed: run scripts/jellyfin-theme refresh to rebuild '
+            'the web overlay'
+        )
+    expected = {'index.html'} | {'ui/' + name for name in files(c)}
     if set(manifest.get('files', {})) != expected:
         raise ValueError('Unexpected files in Jellyfin theme manifest')
     for name, digest in manifest['files'].items():
@@ -114,11 +127,14 @@ def prepare(c, root, *, enabled=None):
         capture=True,
         timeout=90,
     )
-    html = inject(original)
+    still_watching = c.get('JELLYFIN_STILL_WATCHING')
+    html = inject(original, still_watching)
     contents = {
         'index.html': html.encode(),
         **{'ui/' + name: (source / name).read_bytes() for name in FILES},
     }
+    if still_watching:
+        contents['ui/' + DEFAULTS] = (root / DEFAULTS_SOURCE).read_bytes()
     # Preserve manual edits instead of overwriting them on a repeat installation.
     for name, data in contents.items():
         path = safe(base / name)
@@ -139,15 +155,29 @@ def prepare(c, root, *, enabled=None):
         'upstream': upstream['commit'],
         'files': {name: hashlib.sha256(data).hexdigest() for name, data in contents.items()},
     }
+    if still_watching:
+        manifest['still_watching'] = still_watching
     write(base / 'manifest.json', (json.dumps(manifest, indent=2) + '\n').encode(), c)
     return manifest
 
 
-def inject(html):
-    html = re.sub(r'<script\b[^>]*\bdata-abyss-spotlight\b[^>]*></script>', '', html, flags=re.I)
+def inject(html, still_watching=None):
+    html = re.sub(
+        r'<script\b[^>]*\bdata-(?:abyss-spotlight|ohara-still-watching)\b[^>]*></script>',
+        '',
+        html,
+        flags=re.I,
+    )
     if not re.search(r'</body>', html, re.I):
         raise ValueError('Pinned Jellyfin web index has no closing body tag')
-    return re.sub(r'</body>', lambda match: TAG + match.group(), html, count=1, flags=re.I)
+    tags = TAG
+    if still_watching:
+        if still_watching not in config.STILL_WATCHING:
+            raise ValueError('Unknown Still Watching preset')
+        tags += (
+            f'<script src="ui/{DEFAULTS}" data-ohara-still-watching="{still_watching}"></script>'
+        )
+    return re.sub(r'</body>', lambda match: tags + match.group(), html, count=1, flags=re.I)
 
 
 def css(existing, *, remove=False):
@@ -285,6 +315,17 @@ def install(c, root):
             _disable(c, state(c))
             _recreate(c, root)
         raise
+
+
+def refresh(c, root):
+    """Rebuild the overlay files and, when it is enabled, recreate only Jellyfin.
+
+    Unlike install, this touches no branding or user preference.
+    """
+    manifest = prepare(c, root)
+    if manifest['enabled']:
+        _recreate(c, root)
+    return manifest
 
 
 def uninstall(c, root):

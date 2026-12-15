@@ -49,6 +49,7 @@ KEYS = (
         'MEDIA_POOL_MOUNT',
         'JELLYFIN_HOST',
         'JELLYFIN_RENDER_DEVICE',
+        'JELLYFIN_STILL_WATCHING',
         'HOMEPAGE_HOST',
         'PORTFOLIO_PORT',
         'NAVIDROME_HOST',
@@ -58,6 +59,8 @@ HOST = re.compile(r'(?=.{1,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-
 PATH = re.compile(r'/[a-zA-Z0-9_./-]+\Z')
 # The GPU render node Jellyfin may use for hardware transcoding; see docs/media.md.
 RENDER_DEVICE = re.compile(r'/dev/dri/renderD\d{3}\Z')
+# Presets of Jellyfin Web's Still Watching Prompt; see docs/jellyfin-theme.md.
+STILL_WATCHING = ('short', 'default', 'long', 'veryLong')
 IMAGES = {
     'SEERR_IMAGE',
     'SPEED_IMAGE',
@@ -126,6 +129,7 @@ def load(path):
             'MEDIA_POOL_MOUNT',
             'JELLYFIN_HOST',
             'JELLYFIN_RENDER_DEVICE',
+            'JELLYFIN_STILL_WATCHING',
             'LAN_IP',
             'FILES_ROOT',
             'FILES_HOST',
@@ -154,6 +158,8 @@ def load(path):
         values['JELLYFIN_RENDER_DEVICE']
     ):
         raise ValueError('JELLYFIN_RENDER_DEVICE must be a render node such as /dev/dri/renderD128')
+    if values.get('JELLYFIN_STILL_WATCHING', 'long') not in STILL_WATCHING:
+        raise ValueError('JELLYFIN_STILL_WATCHING must be one of: ' + ', '.join(STILL_WATCHING))
     if values.get('NTFY_ALLOW_SHORT_PASSWORD', 'false') not in {'true', 'false'}:
         raise ValueError('NTFY_ALLOW_SHORT_PASSWORD must be true or false')
     ai_hosts = values['HEALTHLOG_AI_HOSTS'].split(',') if 'HEALTHLOG_AI_HOSTS' in values else []

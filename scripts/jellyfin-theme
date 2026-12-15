@@ -14,12 +14,19 @@ import jellyfin_theme as theme
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['prepare', 'install', 'check', 'remove'])
+    parser.add_argument('command', choices=['prepare', 'install', 'refresh', 'check', 'remove'])
     args = parser.parse_args()
     c = config.load(ROOT / '.env')
     if args.command == 'prepare':
         theme.prepare(c, ROOT)
         print('Pinned Abyss files prepared. No server branding/preferences changed.')
+    elif args.command == 'refresh':
+        manifest = theme.refresh(c, ROOT)
+        print(
+            'Overlay files rebuilt'
+            + ('; Jellyfin recreated.' if manifest['enabled'] else '; overlay not enabled.')
+            + ' No branding/preferences changed.'
+        )
     elif args.command == 'check':
         active = bool(theme.override(c, ROOT))
         print('Abyss overlay ' + ('enabled and validated' if active else 'not enabled'))
