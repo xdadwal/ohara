@@ -2350,3 +2350,43 @@ under 0.6.0 is pending, and the new cost settings were not used.
 Rollback: check out `v0.5.0` in `~/vegapunk` and restore the archive with
 upstream's "Restore" steps, which delete the current volume and so need the
 owner's decision.
+
+### Vegapunk upgraded from 0.6.0 to 0.7.0 (2026-12-16)
+
+Owner request; the owner had approved and merged upstream's release. Upstream
+tagged `v0.7.0` (commit `18a59f8`) and its release workflow passed. 0.7.0 runs a
+host fix's waiting commands together from one button, adds optional
+[trace export](vegapunk.md#trace-export), and links findings to their container.
+Between `v0.6.0` and `v0.7.0`, `compose.yaml` changes only the default image tag
+and `scripts/setup.sh` is unchanged. The release has one database migration
+(`0038_trace_settings.sql`) and also upgrades `conversations.db` on start: a
+Vegapunk older than 0.7.0 starts on the upgraded file but cannot open its chats.
+
+Followed [Vegapunk](vegapunk.md#existing-installations), after its read-only
+`/mcp` showed no agent run in progress: with the container stopped, the data
+volume was archived to `~/vegapunk-backup-0.6.0-20261216.tar` (mode 0600, 46 MB;
+it lists `vegapunk.db`, `conversations.db` and `secret.key`; listed, not
+restored), then the checkout was fast-forwarded to `v0.7.0` and
+`sh scripts/setup.sh` run as uid 1000. It printed no token. The earlier archives
+were left in place. No password, AI provider key or access token value was
+handled.
+
+Real host, verified: `python -m vegapunk version` prints 0.7.0; the container
+runs `ghcr.io/xdadwal/vegapunk:0.7.0`, whose labels give version 0.7.0 and
+revision `18a59f8`; it is healthy with no restarts, not privileged, runs as
+`1000:1000`, and is on `vegapunk_default` and `ohara_default`; `ss -ltn` shows
+only `127.0.0.1:8000`; `scripts/vegapunk status` passes; the container log has no
+error or traceback. Its `/mcp` reports host and Docker capture working, 22 of 22
+containers running, the agent, daily check and web search enabled and trace
+export off; it lists 9 chats, and one written under 0.6.0 opens. From inside the
+container, `http://searxng:8080` returned a JSON search with 26 results. Through
+the route, from the host: 200, `/api/health` ok and a tokenless POST to `/mcp`
+401 to 192.168.1.101; 403 to the tailnet address.
+
+Not done: the image's build provenance was not checked. The owner's sign-in
+under 0.7.0 is pending, and neither a new chat answer nor the combined run
+button was exercised.
+
+Rollback: check out `v0.6.0` in `~/vegapunk` and restore the archive with
+upstream's "Restore" steps, which delete the current volume and so need the
+owner's decision. Going back without restoring leaves the chats unreadable.

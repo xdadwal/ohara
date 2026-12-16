@@ -2,7 +2,7 @@
 
 ## Overview
 
-[Vegapunk](https://github.com/xdadwal/vegapunk) (0.6.0 on this host) is an optional web
+[Vegapunk](https://github.com/xdadwal/vegapunk) (0.7.0 on this host) is an optional web
 interface for the host and its Docker containers, with an agent that reports
 what is going wrong and can carry out a fix the administrator approves.
 
@@ -176,6 +176,15 @@ Optional, from Vegapunk 0.4.0: its agent can search the web through Ohara's
 `scripts/vegapunk status` does not look at networks, so it passes with or without
 the extra one.
 
+## Trace export
+
+From 0.7.0, Settings > Tracing can send each agent run to Langfuse or another
+OTLP address. It is off by default and the owner's to switch on: with **Include
+prompts and answers** on, traces carry what the agent read, container log lines
+included, to that service. Upstream's
+[trace export guide](https://github.com/xdadwal/vegapunk/blob/main/docs/tracing.md)
+has the details.
+
 ## Existing installations
 
 Rerunning `scripts/vegapunk` is safe: `homepage` leaves an existing card alone,
@@ -209,8 +218,8 @@ docker exec vegapunk python -m vegapunk version
 ```
 
 The archive must list `vegapunk.db` and `secret.key`. It holds the key that
-decrypts the saved AI provider key: keep it outside both checkouts, readable
-only by the owner (the `umask` does that), and never print or copy its
+decrypts the saved AI provider key, GitHub token and trace export secrets: keep
+it outside both checkouts, readable only by the owner (the `umask` does that), and never print or copy its
 contents. Do not overwrite an earlier archive; removing old ones is the owner's
 choice. `setup.sh` pulls the new version's image (or builds it, as above),
 recreates the container, waits until it is healthy and, with an account present,
@@ -302,9 +311,9 @@ the data volume; deleting the volume is a separate owner decision.
   port over upstream's every-interface default, and asked for it to be exposed
   as an Ohara service. It follows the standing approval for LAN-only
   administration subdomains; public access was not requested.
-- Checkout: `~/vegapunk` of the owner's user, tag `v0.6.0` (commit `f78f926`), Compose
+- Checkout: `~/vegapunk` of the owner's user, tag `v0.7.0` (commit `18a59f8`), Compose
   project `vegapunk`, container `vegapunk`, running the published image
-  `ghcr.io/xdadwal/vegapunk:0.6.0` as uid 1000 with the Docker group 115.
+  `ghcr.io/xdadwal/vegapunk:0.7.0` as uid 1000 with the Docker group 115.
   Installed as `v0.1.0` (commit `645d2ef`).
 - 2026-12-10: upgraded from 0.1.0 to 0.2.0 at the owner's request, after the
   owner had created the administrator account. The volume as it was under 0.1.0
@@ -320,6 +329,9 @@ the data volume; deleting the volume is a separate owner decision.
 - 2026-12-16: upgraded from 0.5.0 to 0.6.0 at the owner's request. The volume as
   it was under 0.5.0 is in `~/vegapunk-backup-0.5.0-20261216.tar`. Its two
   git-ignored files were not changed.
+- 2026-12-16: upgraded from 0.6.0 to 0.7.0 at the owner's request. The volume as
+  it was under 0.6.0 is in `~/vegapunk-backup-0.6.0-20261216.tar`. Its two
+  git-ignored files were not changed, and trace export was left off.
 - No AI provider key or password was handled during setup. See
   [verification](verification.md) for what was checked on that date and what was
   still pending.
