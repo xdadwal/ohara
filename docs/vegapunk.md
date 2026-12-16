@@ -2,7 +2,7 @@
 
 ## Overview
 
-[Vegapunk](https://github.com/xdadwal/vegapunk) (0.5.0 on this host) is an optional web
+[Vegapunk](https://github.com/xdadwal/vegapunk) (0.6.0 on this host) is an optional web
 interface for the host and its Docker containers, with an agent that reports
 what is going wrong and can carry out a fix the administrator approves.
 
@@ -302,9 +302,9 @@ the data volume; deleting the volume is a separate owner decision.
   port over upstream's every-interface default, and asked for it to be exposed
   as an Ohara service. It follows the standing approval for LAN-only
   administration subdomains; public access was not requested.
-- Checkout: `~/vegapunk` of the owner's user, tag `v0.5.0` (commit `dfd09f7`), Compose
+- Checkout: `~/vegapunk` of the owner's user, tag `v0.6.0` (commit `f78f926`), Compose
   project `vegapunk`, container `vegapunk`, running the published image
-  `ghcr.io/xdadwal/vegapunk:0.5.0` as uid 1000 with the Docker group 115.
+  `ghcr.io/xdadwal/vegapunk:0.6.0` as uid 1000 with the Docker group 115.
   Installed as `v0.1.0` (commit `645d2ef`).
 - 2026-12-10: upgraded from 0.1.0 to 0.2.0 at the owner's request, after the
   owner had created the administrator account. The volume as it was under 0.1.0
@@ -316,6 +316,9 @@ the data volume; deleting the volume is a separate owner decision.
   owner to switch on in Settings.
 - 2026-12-14: upgraded from 0.4.0 to 0.5.0 at the owner's request. The volume as
   it was under 0.4.0 is in `~/vegapunk-backup-0.4.0-20261214.tar`. Its two
+  git-ignored files were not changed.
+- 2026-12-16: upgraded from 0.5.0 to 0.6.0 at the owner's request. The volume as
+  it was under 0.5.0 is in `~/vegapunk-backup-0.5.0-20261216.tar`. Its two
   git-ignored files were not changed.
 - No AI provider key or password was handled during setup. See
   [verification](verification.md) for what was checked on that date and what was
