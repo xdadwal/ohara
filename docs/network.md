@@ -35,7 +35,9 @@ the server, reaches the Internet through it and then through the ISP router.
 
 Address reservations belong on the ISP router. The server's is relied on. The
 OpenWrt address is set on the device and sits inside the ISP router's DHCP range;
-reserving or excluding it there is an open owner task.
+reserving or excluding it there is an open owner task. The A1 mini's 192.168.1.100
+also needs a reservation, because its DNS rewrite is fixed to that address;
+whether one exists was not checked.
 
 ## DNS path
 
@@ -58,6 +60,9 @@ LAN device -> ISP router (192.168.1.1)
   `prowlarr`, `qbittorrent`, `radarr`, `searxng` (added 2026-12-13), `seerr`,
   `sonarr`, `speed`, `tv` and `vegapunk` (added 2026-12-09) under the domain.
   They serve [LAN-only routes](lan-services.md) live in that AdGuard.
+- One rewrite to another device: `a1mini` under the domain answers 192.168.1.100,
+  the owner's A1 mini (added by the owner, 2026-12-17). It has no Nginx route:
+  the printer serves no web page. See [Bambuddy](bambuddy.md#printer-setup).
   The `kutt` rewrite was deleted on 2026-11-26 by owner request, after Kutt was
   retired.
 - No third-party resolver answers lookups. Unbound has no forwarders and speaks
@@ -148,7 +153,8 @@ address outside the ISP router's DHCP range, reserved there.
      owner's chosen plain resolver; allowed clients `192.168.1.0/24`; private
      reverse resolvers off. General settings: query log retention 24 hours.
    - AdGuard, Filters, DNS rewrites: the names listed under "DNS path",
-     each answering 192.168.1.101. The server's service scripts add their own
+     each answering 192.168.1.101 (`a1mini` answers the printer's address).
+     The server's service scripts add their own
      name when they run (`scripts/bambuddy`, `scripts/maintainerr`, `scripts/healthlog`,
      `scripts/ntfy`, `scripts/vegapunk`, `scripts/searxng`), because `DNS_IP` points them at this dashboard.
    - OpenWrt UI, Network, Wireless: the same network name, WPA2 passphrase and
