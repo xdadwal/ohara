@@ -2350,3 +2350,16 @@ under 0.6.0 is pending, and the new cost settings were not used.
 Rollback: check out `v0.5.0` in `~/vegapunk` and restore the archive with
 upstream's "Restore" steps, which delete the current volume and so need the
 owner's decision.
+
+### A1 mini reached by DNS name (2026-12-17)
+
+The owner added the AdGuard rewrite `a1mini.xdadwal.in` to 192.168.1.100 and
+entered that name as the printer address in Bambuddy. Checked read-only, during an
+owner-started print: both 192.168.1.105 and 192.168.1.1 answer 192.168.1.100, the
+server and the Bambuddy container resolve the name, and from the container the
+printer accepts TCP connections by name on 8883 (MQTT), 990 (FTPS) and 6000
+(camera). Bambuddy saved the change at 17:43:38 IST, reconnected within a second,
+received printer data and resumed tracking the running print. Ports 80 and 443 on
+the printer are closed, so the name opens nothing in a browser. Not verified: a
+file upload or camera stream started after the change, and a DHCP reservation for
+192.168.1.100 on the ISP router.

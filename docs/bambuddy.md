@@ -106,6 +106,11 @@ both integrations. The public DNS alias needs no update for LAN clients.
 
 1. Add the **A1 mini** by its real reserved LAN IP, serial number and access code,
    entered only in the authenticated UI. Do not send credentials in chat.
+   A local DNS name works in the IP address field too: this host uses
+   `a1mini.xdadwal.in`, an AdGuard rewrite to the reserved address. Saving it
+   reconnects Bambuddy to the printer. Printing then also depends on LAN DNS, and
+   Bambuddy's diagnostic skips its same-subnet check for a name. Rollback: enter
+   the numeric address again.
 2. Full local control requires the appropriate LAN-only/Developer Mode for its
    firmware. The owner confirmed LAN-only mode; do not alter cloud/printer modes
    by inference or promise full cloud and local-control compatibility.
