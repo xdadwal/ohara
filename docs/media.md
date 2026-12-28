@@ -109,6 +109,27 @@ Radarr, Sonarr and Lidarr; it is not a search provider itself. Do not treat heal
 containers or successful API connections as proof of working acquisition.
 Only fetch content you have permission to access.
 
+### LimeTorrents in Radarr
+
+Radarr tests an indexer with a search that has no keywords. LimeTorrents labels
+those results Other (8000) or TV, never Movies, so the test fails and Prowlarr
+cannot add it, although searches by title do return movies. Prowlarr's own
+LimeTorrents definition says to include 8000. In Prowlarr, open Settings > Apps >
+the Radarr application, add 8000 (Other) to Sync Categories, save, and run Sync
+App Indexers. LimeTorrents must then appear in Radarr with categories 2000 and
+8000. Applied on this host on December 29, 2026 at the owner's request. Radarr
+also sees some non-movie releases as a result. To roll back, remove 8000 and
+delete LimeTorrents in Radarr; the application's Add and Remove Only sync level
+does not update an indexer that already exists.
+
+### Anime requests
+
+In Seerr, open Settings > Services > the Sonarr server and set Anime Series Type
+to Anime. Sonarr then searches new anime by absolute episode number too, as many
+Nyaa.si releases are named. Set on this host on December 29, 2026; series added
+earlier keep their type, which is changed per series in Sonarr. To roll back, set
+it to Standard.
+
 ## Indexer failures and recovery
 
 ### October 27, 2026 incident
@@ -180,9 +201,9 @@ be gone.
    rather than repeatedly hammering Test or Search.
 5. For missing synced indexers, inspect Prowlarr's application connection test,
    sync level, tags, supported categories, and sync errors before syncing.
-   LimeTorrents returning no movie-category results on this host is a known
-   limitation; do not force TV categories into Radarr or replace selected
-   indexers merely to make a test green. Preserve intentional per-app settings
+   LimeTorrents fails Radarr's test with movie categories only; see
+   [LimeTorrents in Radarr](#limetorrents-in-radarr). Do not force TV categories
+   into Radarr or replace selected indexers merely to make a test green. Preserve intentional per-app settings
    rather than switching to Full Sync without reviewing its effects.
 6. Verify Seerr's existing Radarr/Sonarr connection tests and perform an
    interactive release search for an existing title without grabbing a release.
