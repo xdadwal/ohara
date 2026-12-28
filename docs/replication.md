@@ -61,6 +61,8 @@ scripts. Ohara provisions the media/dashboard stack and Nginx; the separate
    Check sync results in both applications. Currently LimeTorrents returns TV
    results but no movie-category results from this server, so only the other two
    synchronize to Radarr. Endpoint availability can differ on another network.
+   The command uses each definition's first address. If `nyaa.si` is blocked, its
+   test fails; see [the Nyaa.si block](media.md#december-2026-nyaasi-blocked-by-name).
 
    Enabling indexers lets existing monitored requests run normally. This command
    does not manually submit a title or bypass indexer/category validation.

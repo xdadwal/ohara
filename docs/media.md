@@ -128,6 +128,34 @@ and Seerr's Radarr/Sonarr connection tests passed. No configuration change,
 container restart, new indexer, or download was required. This established
 recovery at that time, not a permanent DNS fix or end-to-end fulfillment.
 
+### December 2026: Nyaa.si blocked by name
+
+From December 4, TLS connections to `nyaa.si` were reset from both the host and
+the Prowlarr container, although DNS resolved. The same address completed TLS
+under another server name, which points to blocking by hostname on the network
+path (probably the ISP; not confirmed). Prowlarr also no longer had Nyaa.si
+synced to Sonarr after a tag change on December 18.
+
+On December 29 the owner asked for a fix, and the live Prowlarr indexer's Base
+URL was changed from `https://nyaa.si/` to `https://nyaa.wiki/`, one of the
+addresses in Prowlarr's own definition. It is a third-party mirror, so its
+operator is trusted for search results and links. To reproduce it on a network
+with the same block:
+
+1. Confirm the block: `curl -sS -o /dev/null https://nyaa.si/` reports a
+   connection reset while other HTTPS sites work.
+2. Check a mirror before using it: its `/view/ID` page for a release already
+   known from the real site must show the same info hash.
+3. In Prowlarr, open Indexers > Nyaa.si, set Base URL to the mirror, then Test
+   and Save. Run Sync App Indexers.
+4. Test Nyaa.si in Sonarr and Radarr, and run an interactive search without
+   grabbing a release.
+
+Verified on December 29: the Prowlarr, Sonarr and Radarr tests passed, and a
+Sonarr interactive search returned Nyaa.si results. No download was tested. To
+roll back, set Base URL to `https://nyaa.si/` again; saving needs the block to
+be gone.
+
 ### When it happens again
 
 1. Run `scripts/status`, then inspect System → Status and recent warning/error
