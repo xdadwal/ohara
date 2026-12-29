@@ -58,9 +58,12 @@ scripts. Ohara provisions the media/dashboard stack and Nginx; the separate
    application sync, and enables movie/episode renaming without replacing naming
    formats. It does not duplicate/overwrite existing indexers or reset accounts.
    A failed operation may leave earlier steps complete; correct it and rerun.
-   Check sync results in both applications. Currently LimeTorrents returns TV
-   results but no movie-category results from this server, so only the other two
-   synchronize to Radarr. Endpoint availability can differ on another network.
+   Check sync results in both applications. LimeTorrents synchronizes to Radarr
+   only after a manual category change; follow
+   [LimeTorrents in Radarr](media.md#limetorrents-in-radarr). For anime, also set
+   the [Seerr series type](media.md#anime-requests). Endpoint availability can differ on another network.
+   The command uses each definition's first address. If `nyaa.si` is blocked, its
+   test fails; see [the Nyaa.si block](media.md#december-2026-nyaasi-blocked-by-name).
 
    Enabling indexers lets existing monitored requests run normally. This command
    does not manually submit a title or bypass indexer/category validation.

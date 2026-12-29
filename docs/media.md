@@ -109,6 +109,27 @@ Radarr, Sonarr and Lidarr; it is not a search provider itself. Do not treat heal
 containers or successful API connections as proof of working acquisition.
 Only fetch content you have permission to access.
 
+### LimeTorrents in Radarr
+
+Radarr tests an indexer with a search that has no keywords. LimeTorrents labels
+those results Other (8000) or TV, never Movies, so the test fails and Prowlarr
+cannot add it, although searches by title do return movies. Prowlarr's own
+LimeTorrents definition says to include 8000. In Prowlarr, open Settings > Apps >
+the Radarr application, add 8000 (Other) to Sync Categories, save, and run Sync
+App Indexers. LimeTorrents must then appear in Radarr with categories 2000 and
+8000. Applied on this host on December 29, 2026 at the owner's request. Radarr
+also sees some non-movie releases as a result. To roll back, remove 8000 and
+delete LimeTorrents in Radarr; the application's Add and Remove Only sync level
+does not update an indexer that already exists.
+
+### Anime requests
+
+In Seerr, open Settings > Services > the Sonarr server and set Anime Series Type
+to Anime. Sonarr then searches new anime by absolute episode number too, as many
+Nyaa.si releases are named. Set on this host on December 29, 2026; series added
+earlier keep their type, which is changed per series in Sonarr. To roll back, set
+it to Standard.
+
 ## Indexer failures and recovery
 
 ### October 27, 2026 incident
@@ -127,6 +148,34 @@ recorded failure state. A read-only Radarr release search returned 87 results,
 and Seerr's Radarr/Sonarr connection tests passed. No configuration change,
 container restart, new indexer, or download was required. This established
 recovery at that time, not a permanent DNS fix or end-to-end fulfillment.
+
+### December 2026: Nyaa.si blocked by name
+
+From December 4, TLS connections to `nyaa.si` were reset from both the host and
+the Prowlarr container, although DNS resolved. The same address completed TLS
+under another server name, which points to blocking by hostname on the network
+path (probably the ISP; not confirmed). Prowlarr also no longer had Nyaa.si
+synced to Sonarr after a tag change on December 18.
+
+On December 29 the owner asked for a fix, and the live Prowlarr indexer's Base
+URL was changed from `https://nyaa.si/` to `https://nyaa.wiki/`, one of the
+addresses in Prowlarr's own definition. It is a third-party mirror, so its
+operator is trusted for search results and links. To reproduce it on a network
+with the same block:
+
+1. Confirm the block: `curl -sS -o /dev/null https://nyaa.si/` reports a
+   connection reset while other HTTPS sites work.
+2. Check a mirror before using it: its `/view/ID` page for a release already
+   known from the real site must show the same info hash.
+3. In Prowlarr, open Indexers > Nyaa.si, set Base URL to the mirror, then Test
+   and Save. Run Sync App Indexers.
+4. Test Nyaa.si in Sonarr and Radarr, and run an interactive search without
+   grabbing a release.
+
+Verified on December 29: the Prowlarr, Sonarr and Radarr tests passed, and a
+Sonarr interactive search returned Nyaa.si results. No download was tested. To
+roll back, set Base URL to `https://nyaa.si/` again; saving needs the block to
+be gone.
 
 ### When it happens again
 
@@ -152,9 +201,9 @@ recovery at that time, not a permanent DNS fix or end-to-end fulfillment.
    rather than repeatedly hammering Test or Search.
 5. For missing synced indexers, inspect Prowlarr's application connection test,
    sync level, tags, supported categories, and sync errors before syncing.
-   LimeTorrents returning no movie-category results on this host is a known
-   limitation; do not force TV categories into Radarr or replace selected
-   indexers merely to make a test green. Preserve intentional per-app settings
+   LimeTorrents fails Radarr's test with movie categories only; see
+   [LimeTorrents in Radarr](#limetorrents-in-radarr). Do not force TV categories
+   into Radarr or replace selected indexers merely to make a test green. Preserve intentional per-app settings
    rather than switching to Full Sync without reviewing its effects.
 6. Verify Seerr's existing Radarr/Sonarr connection tests and perform an
    interactive release search for an existing title without grabbing a release.
