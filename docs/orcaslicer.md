@@ -126,6 +126,36 @@ in Bambuddy, then reselect it in saved slicer pipelines and the printer's
 filament slot (a re-import gets a new ID). Rollback: stop Bambuddy, copy the
 backup file over `bambuddy.db` (removing its `-wal`/`-shm` files), start it.
 
+### Slicer scratch space full of crash dumps
+
+Symptom: every slice fails, whatever the model or profile, with `Failed exporting
+3mf files` (exit code 243, `run found error, return -13`) or `GCode processor post
+process export failed. Is the disk full?` (exit code 156). Many `Not precalculated
+Placeable areas requested` lines may come before it; they are noise, not the cause.
+
+Cause: each slicer crash leaves a core file (60–110 MB) in the container's
+512 MB `/tmp` tmpfs, and they stay until the container restarts. On this host the
+crashes from the filament-profile bug above (2026-11-30 to 2026-12-07) left six,
+filling `/tmp` to 98%. Slices kept working until 2026-12-30, when a larger model
+no longer had room for its output.
+
+Check and fix from the host (substitute the discovered container ID):
+
+```sh
+docker ps --filter label=com.docker.compose.project=ohara-orcaslicer \
+  --filter label=com.docker.compose.service=orcaslicer --format '{{.ID}}'
+docker exec CONTAINER_ID sh -c 'df -h /tmp; ls -la /tmp'
+docker exec CONTAINER_ID sh -c 'rm -f /tmp/core.[0-9]*; df -h /tmp'
+```
+
+Remove only `core.NUMBER` files: the rest of `/tmp` is the slicer's working space.
+Restarting the container also empties `/tmp`. No rollback is needed, because a
+core file is only crash debugging output. Applied on 2026-12-30: `/tmp` went from
+502 MB to 13 MB used, and the model that had failed sliced in 8 seconds through
+the sidecar API. A core-size limit in `compose/orcaslicer.yaml` would stop
+this recurring; it is not applied, because it is a behaviour change that needs an
+owner decision.
+
 ## Verification, upgrades and recovery
 
 ```sh
