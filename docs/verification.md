@@ -2403,3 +2403,16 @@ received printer data and resumed tracking the running print. Ports 80 and 443 o
 the printer are closed, so the name opens nothing in a browser. Not verified: a
 file upload or camera stream started after the change, and a DHCP reservation for
 192.168.1.100 on the ISP router.
+
+### Slicer scratch space cleared (2026-12-30)
+
+Every slice of the owner's MakerWorld import "pikachu 36mm" failed on 2026-12-30
+(three attempts in the UI, exit code 243). The sidecar's 512 MB `/tmp` tmpfs was
+98% full with six core files from the 2026-11-30 to 2026-12-07 crashes. Changing
+the model's support type or turning supports off did not help; with supports off
+and the shell option corrected, the slicer reported `Is the disk full?`. After
+removing only the `core.NUMBER` files (`/tmp` 13 MB used), the unchanged model
+sliced through `http://orcaslicer:3000/slice` in 8 seconds and returned a 3MF.
+Test copies were made in a private scratch directory and deleted; nothing was sent
+to the printer. Not verified: a slice from the Bambuddy UI after the fix. See
+[orcaslicer.md](orcaslicer.md#slicer-scratch-space-full-of-crash-dumps).
