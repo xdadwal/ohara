@@ -2403,3 +2403,39 @@ received printer data and resumed tracking the running print. Ports 80 and 443 o
 the printer are closed, so the name opens nothing in a browser. Not verified: a
 file upload or camera stream started after the change, and a DHCP reservation for
 192.168.1.100 on the ISP router.
+
+### Chesskit public site (2027-01-01)
+
+Owner-approved public deployment of [Chesskit](chesskit.md) at
+`chess.xdadwal.in`. The image was built with `scripts/chesskit build` from commit
+`9622d502ab9fc84fc1486e22310a7df229a37e93` (469 MB). The built output was
+inspected before startup: it contains no Sentry DSN and no Firebase project,
+API or measurement value. `scripts/chesskit up` reported the container healthy
+on `127.0.0.1:8090` only. `/`, `/play`, `/database` and the engine files
+returned 200 with both cross-origin isolation headers, a missing page returned
+404, and POST returned 405. The Homepage card was added to Personal.
+`scripts/chesskit dns` added the rewrite on the OpenWrt AdGuard, and that
+resolver answers 192.168.1.101 over UDP and TCP. Public DNS (1.1.1.1) answers
+45.120.160.21 through the existing GoDaddy wildcard.
+
+The owner ran `sudo scripts/chesskit proxy`. The installed
+`/etc/nginx/conf.d/ohara-chesskit.conf` is byte-identical to
+`configs/nginx/deployed/ohara-chesskit.conf`. From the host, HTTPS returned 200
+with COOP/COEP, HTTP returned 301 to HTTPS, POST returned 405, and a 5.6 MB
+engine file was served as `application/wasm`. A request pinned to the public IP
+returned 200. Ohara, Jellyfin, Immich, ntfy and Bambuddy still answered as
+before.
+
+Tests: lint, `tests/test_setup.sh`, `tests/test_cli.sh` and `tests/static.sh`
+passed. The unit tests show 17 errors that also occur on unchanged master, all
+from this host's pending `scripts/jellyfin-theme refresh`; the 6 Chesskit tests
+pass.
+
+Not verified: reachability from outside the LAN (the public-IP request came from
+the host itself), the engine running in a browser, and a Lichess or Chess.com
+import. The host alert worker has not been reinstalled to include the Chesskit
+check.
+
+Rollback: remove `/etc/nginx/conf.d/ohara-chesskit.conf`, run `nginx -t` and
+reload, then `scripts/chesskit stop`. Remove the Homepage card (the backup is
+under `local/chesskit-backups/`) and the `chess` rewrite on the OpenWrt AdGuard.
