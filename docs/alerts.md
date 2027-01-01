@@ -63,6 +63,7 @@ credentials in its own private application settings; they never go to Homepage.
 | Bambuddy | Printer disconnected/reconnected, hardware errors, transition to FINISH, FAILED or PAUSE; service/API observation failure |
 | AdGuard | Local service failure and actual DNS lookup failure against its configured private LAN IP; with the bundled project not running, only a DNS lookup against optional `DNS_IP` |
 | Maintainerr | Local service failure and errors/fatal entries in its container logs since the previous sample |
+| Chesskit | Local service failure of its loopback site, when the optional project is running at installation |
 | Nginx | HTTP service failure, local trusted TLS/SNI route failures or HTTP 5xx for ntfy/Seerr/Jellyfin, certificate under 14 days and under 3 days, failed Certbot service result |
 | Tailscale | Backend not Running or this node offline; read-only CLI failure |
 | Containers | Expected container absent/stopped, unhealthy, at least three observed restarts within five minutes, transition to OOMKilled |

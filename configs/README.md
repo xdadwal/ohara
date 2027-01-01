@@ -19,8 +19,9 @@ and they are edited differently:
 | `jellyfin/enhanced-qol.json` | Reviewed plugin profile, applied through the API | `scripts/jellyfin-enhanced` | [jellyfin-enhanced](../docs/jellyfin-enhanced.md) |
 | `jellyfin/letterboxd-sync.json` | Reviewed plugin release and checksum | `scripts/jellyfin-letterboxd` | [jellyfin-letterboxd](../docs/jellyfin-letterboxd.md) |
 | `media/ohara.json` | Indexer and renaming profile, applied through the APIs | `scripts/media-setup --profile ohara` | [media](../docs/media.md) |
+| `chesskit/` | Build context: Dockerfile and the container's Nginx site, baked into the image | `scripts/chesskit build` | [chesskit](../docs/chesskit.md) |
 | `searxng/settings.yml` | Mounted read-only into the container; a change applies when it restarts | `scripts/up` | [searxng](../docs/searxng.md) |
-| `nginx/*.template`, `nginx/proxy-headers.conf` | Rendered into `/etc/nginx/conf.d` | `scripts/setup`, `scripts/tls`, `scripts/immich-proxy`, `scripts/ntfy-proxy` | [operations](../docs/operations.md) |
+| `nginx/*.template`, `nginx/proxy-headers.conf` | Rendered into `/etc/nginx/conf.d` | `scripts/setup`, `scripts/tls`, `scripts/immich-proxy`, `scripts/ntfy-proxy`, `scripts/chesskit proxy` | [operations](../docs/operations.md) |
 | `nginx/deployed/` | Installed copy of this host's `/etc/nginx/conf.d` | `scripts/lan-proxy`, `scripts/bambuddy-proxy`; see its [README](nginx/deployed/README.md) | [lan-services](../docs/lan-services.md) |
 | `systemd/` | Installed copy of the alert and storage-watchdog units | `scripts/ntfy install-alerts`, `scripts/storage-watchdog install` | [alerts](../docs/alerts.md), [storage-pool](../docs/storage-pool.md) |
 | `storage/watchdog.example.json` | Example only; holds this host's disk identities | copied to ignored `local/` and edited per host | [storage-pool](../docs/storage-pool.md) |

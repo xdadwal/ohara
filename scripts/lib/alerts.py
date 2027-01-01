@@ -614,6 +614,7 @@ def install(c, root):
         ('Immich', 2283, '/api/server/ping', 'ohara-immich/immich-server'),
         ('Bambuddy', 8008, '/health', 'ohara-bambuddy/bambuddy'),
         ('Maintainerr', 6246, '/', 'ohara-maintainerr/maintainerr'),
+        ('Chesskit', 8090, '/', 'ohara-chesskit/chesskit'),
         ('AdGuard', 3003, '/', 'ohara-dns/adguard'),
     ]:
         if project in running:
@@ -653,6 +654,7 @@ def install(c, root):
                 'ohara-ntfy',
                 'ohara-bambuddy',
                 'ohara-maintainerr',
+                'ohara-chesskit',
                 'ohara-dns',
                 'ohara-immich',
             }

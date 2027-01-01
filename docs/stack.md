@@ -92,6 +92,12 @@ proxy, Homepage card and exact AdGuard rewrite. It has no built-in login.
 Setup creates no cleanup rules or collections; retention/deletion policy is an
 owner choice. See [Maintainerr operations](maintainerr.md).
 
+Chesskit is an optional separate `ohara-chesskit` Compose project: a static chess
+analysis site built locally from a pinned upstream commit, with Stockfish running
+in visitors' browsers. It stores nothing and reads no private input. Its backend is
+loopback-only 8090, and `chess.xdadwal.in` is public HTTPS by owner decision
+(2027-01-01). See [Chesskit](chesskit.md).
+
 HealthLog is an optional separate `ohara-healthlog` Compose project for a family
 health record: the application and its own PostgreSQL 18 on a private network,
 with state under `DATA_ROOT/healthlog` on the internal disk. Its backend is

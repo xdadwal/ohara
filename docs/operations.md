@@ -491,6 +491,13 @@ Homepage/DNS integration and LAN-only Nginx route. Main-stack `up` does not star
 it. No login is built in and initial setup creates no cleanup rules. Review
 retention/actions in the UI before allowing automated removal.
 
+## Optional Chesskit
+
+Use [chesskit.md](chesskit.md) and `scripts/chesskit --help` for the static chess
+site: local build from the pinned commit, startup, public HTTPS route, Homepage
+card and LAN DNS name. Main-stack `up` does not start it. It keeps no data, so
+it has nothing to back up.
+
 ## Optional Bambuddy
 
 Bambuddy runs independently for the owner's A1 mini. Follow [Bambuddy setup and

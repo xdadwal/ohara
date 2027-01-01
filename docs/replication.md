@@ -119,6 +119,9 @@ media stack is ready. Preserve its independent private state, use target-specifi
 LAN proxy/DNS settings, and connect existing application keys from private `.env`.
 No deletion/retention rules are seeded by this repository.
 
+For optional Chesskit, follow [chesskit.md](chesskit.md): it keeps no state, so a
+new host only rebuilds the pinned image and installs the route, card and DNS name.
+
 For optional HealthLog, follow [healthlog.md](healthlog.md). To move an existing
 instance, stop it, transfer `DATA_ROOT/healthlog` with ownership preserved and the
 three `HEALTHLOG_*` values from the private `.env` unchanged: without the same

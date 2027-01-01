@@ -22,6 +22,7 @@ its own.
 | `bambuddy.yaml` | `ohara-bambuddy` | Bambuddy | Runs without the slicer |
 | `orcaslicer.yaml` | `ohara-orcaslicer` | OrcaSlicer | Optional add-on on Bambuddy's network |
 | `maintainerr.yaml` | `ohara-maintainerr` | Maintainerr | Optional add-on on the main stack's network |
+| `chesskit.yaml` | `ohara-chesskit` | Chesskit | Static site built locally from a pinned commit; calls no service |
 | `healthlog.yaml` | `ohara-healthlog` | HealthLog, PostgreSQL | The application needs its database; its network is private |
 
 `stack.yaml` is the main project (`ohara`, twelve applications): it only names the
