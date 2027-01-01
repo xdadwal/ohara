@@ -91,8 +91,9 @@ and API connections. Replace `NAME` with the service's name.
    - for a public site, render `configs/nginx/NAME.template` and install it
      with `nginx_site.install` (root only, refuses a duplicate `server_name`,
      rolls back on failure);
-   - for a LAN-only site, add it to `scripts/lib/lan_proxy.py` and
-     `configs/nginx/deployed/ohara-lan.conf`;
+   - for a LAN-only site, add a server block to
+     `configs/nginx/deployed/ohara-lan.conf`, which
+     `sudo scripts/lan-proxy --apply` installs as a whole;
    - either way, track the installed file under `configs/nginx/deployed/`.
 9. Add the card to the Homepage seed, `configs/homepage/services.yaml`, in the
    group the owner chose.
