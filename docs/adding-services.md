@@ -49,6 +49,106 @@ For an authorized live addition, track these together:
 Do not stop after creating Compose files when startup and integration were
 requested. Conversely, a healthy test instance is not the production instance.
 
+## Step-by-step checklist
+
+The files and commands one service needs, in order. Chesskit
+([chesskit.md](chesskit.md)) is a small complete example with no state or
+login, and Maintainerr ([maintainerr.md](maintainerr.md)) is one with storage
+and API connections. Replace `NAME` with the service's name.
+
+**Before writing code**
+
+1. Get the owner's decisions: public or LAN-only, the hostname, and approval
+   for the functional change. Record each decision with its date.
+2. Read upstream's install, proxy and backup instructions, and its image or
+   release tags. Note every outbound call (telemetry, analytics, APIs) and
+   every setting that switches one on.
+3. Pick a free loopback port: check `ss -ltn` on the host and
+   `grep -rn 127.0.0.1: compose/`.
+
+**Repository**
+
+4. Pins go in `versions/NAME.env`: an official image tag pinned by digest
+   (`tag@sha256:…`). If upstream publishes no image, pin a full commit SHA and
+   digest-pinned base images, and build locally (see Chesskit).
+5. The project goes in `compose/NAME.yaml`, named `ohara-NAME`:
+   - the port is `127.0.0.1:PORT`;
+   - it has `cap_drop: [ALL]`, `no-new-privileges`, log rotation and a
+     healthcheck;
+   - it is read-only where the application allows it;
+   - it never gets the whole `.env`, and values come only through
+     `runtime.project_compose`.
+6. Put the logic in `scripts/lib/NAME.py`:
+   - `images`/`pins` validates the pin file;
+   - `compose` calls `runtime.project_compose`;
+   - `check` loads the resolved model and refuses extra ports, mounts,
+     privileges or networks;
+   - add `status`, `homepage` (through `homepage_services`, with a backup in
+     `local/NAME-backups/`) and `dns` (`adguard.ensure_rewrite`).
+7. Write `scripts/NAME`: a thin argparse entry point ending in `cli.run`.
+   Make it executable.
+8. Set up the route:
+   - for a public site, render `configs/nginx/NAME.template` and install it
+     with `nginx_site.install` (root only, refuses a duplicate `server_name`,
+     rolls back on failure);
+   - for a LAN-only site, add a server block to
+     `configs/nginx/deployed/ohara-lan.conf`, which
+     `sudo scripts/lan-proxy --apply` installs as a whole;
+   - either way, track the installed file under `configs/nginx/deployed/`.
+9. Add the card to the Homepage seed, `configs/homepage/services.yaml`, in the
+   group the owner chose.
+10. Optional: add a health check to `scripts/lib/alerts.py` (the running
+    optional services and the container projects), and a row to
+    [alerts](alerts.md).
+11. Write `tests/test_NAME.py`. Cover the pins rejecting moving references,
+    Compose seeing no private keys, `check` passing, the route rendering, the
+    deployed copy matching the rendered route, and the Homepage merge being
+    idempotent.
+
+**Documentation** (part of the change)
+
+12. Write `docs/NAME.md` in the section order in [the guide index](README.md).
+13. Link it from:
+    - `docs/README.md`
+    - `README.md` (service table)
+    - `docs/stack.md`
+    - `docs/operations.md`
+    - `docs/replication.md`
+    - `docs/deployment-layout.md`
+    - `compose/README.md`
+    - `scripts/README.md` (command and module tables)
+    - `configs/README.md`
+    - `configs/nginx/deployed/README.md`
+    - `docs/homepage-widgets.md` (groups)
+14. Add a service block to `AGENTS.md` with the owner's decisions and the
+    rules that protect them.
+
+**Check, then deploy (only when the owner authorized it)**
+
+15. Run `tests/verify.sh`. Unit-test errors about host state under
+    `DATA_ROOT` (the example file points at this host's real `/ohara`) also
+    occur on master, so compare against it before calling a failure new.
+16. Commit on a feature branch, push, and open a PR.
+17. Start the service: `scripts/NAME up` (or build, then up), then
+    `scripts/NAME status`.
+18. Add the card and the DNS rewrite: `scripts/NAME homepage`, then
+    `scripts/NAME dns`. Check the name over UDP and TCP against the resolver.
+19. Install the route with `sudo scripts/NAME proxy`. The owner runs this in a
+    real terminal when `sudo -n true` fails; the Claude prompt's `!` has no
+    terminal for the password. Never take or pipe a sudo password.
+20. Verify the route:
+    - `cmp` the installed file with its `deployed/` copy;
+    - HTTPS answers, and HTTP redirects to it;
+    - LAN-only routes refuse other sources;
+    - the other sites still answer.
+
+    Public DNS is separate: on this host the GoDaddy wildcard already covers
+    new names.
+21. Append a dated entry to [verification](verification.md): what was checked,
+    what was not, and the rollback. Push it to the PR.
+22. The owner checks the service in a browser from outside the LAN. The owner
+    decides on the merge.
+
 ## Credentials and administrator access
 
 Use the single private `.env` and supported application APIs. Never generate,
