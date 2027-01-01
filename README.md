@@ -29,6 +29,7 @@ media settings on another machine, or to migrate private state safely.
 | Nginx + Certbot | Reverse proxy, certificates, and renewal | Public TCP 80/443 |
 | Immich (optional separate project) | Personal photos/videos; machine learning disabled | immich.xdadwal.in; owner setup complete |
 | Bambuddy (optional separate project) | Bambu Lab A1 mini management | Public HTTPS bambuddy.xdadwal.in; native login; loopback 8008 |
+| Chesskit (optional separate project) | Chess game review and play against Stockfish, in the browser; static, no accounts | Public HTTPS chess.xdadwal.in; loopback 8090 |
 | Maintainerr (optional separate project) | Media maintenance; LAN-only administration | maintainerr.xdadwal.in; loopback 6246 |
 | HealthLog (optional separate project) | Family health record; LAN-only | health.xdadwal.in; loopback 3020 |
 | Vegapunk (optional, installed from its own repository) | Host and container web interface with an agent; LAN-only | vegapunk.xdadwal.in; loopback 8000 |
@@ -49,6 +50,8 @@ The optional [Abyss Jellyfin theme](docs/jellyfin-theme.md) includes persistent
 CSS and Spotlight without changing the official image or media storage.
 Optional [Maintainerr](docs/maintainerr.md) connects the existing media services
 for owner-selected maintenance rules; initial integration creates no cleanup rules.
+Optional [Chesskit](docs/chesskit.md) serves a public chess-analysis site built from
+a pinned upstream commit; the engine runs in each visitor's browser.
 
 ## Network of the xdadwal.in host
 

@@ -349,6 +349,19 @@ Guide: `docs/maintainerr.md`; command: `scripts/maintainerr`.
 - Reuse existing private application keys, preserve its state, and create no
   cleanup rules or destructive actions without an owner policy.
 
+### Chesskit
+
+Guide: `docs/chesskit.md`; command: `scripts/chesskit`.
+
+- Optional Chesskit (chess analysis; Stockfish runs in the browser) was approved
+  by the owner on 2027-01-01 as the separate `compose/chesskit.yaml` project,
+  public at `chess.DOMAIN`. It is a static site with no accounts and no state.
+- Upstream publishes no image: build it locally from the full commit SHA in
+  `versions/chesskit.env`, with digest-pinned base images. Never follow a branch.
+- Keep it read-only on loopback 8090 with no volumes, environment, `.env` values
+  or other networks. Never set its Firebase or Sentry build settings, and keep
+  the build step offline (`--network=none`).
+
 ### HealthLog
 
 Guide: `docs/healthlog.md`; command: `scripts/healthlog`.

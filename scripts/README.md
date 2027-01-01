@@ -22,6 +22,7 @@ arguments. The guides in [`docs/`](../docs/README.md) say when to run them.
 | `bambuddy`, `bambuddy-proxy` | Optional printer management and its HTTPS route | [bambuddy](../docs/bambuddy.md) |
 | `orcaslicer` | Optional headless slicer behind Bambuddy | [orcaslicer](../docs/orcaslicer.md) |
 | `ntfy`, `ntfy-proxy` | Optional notifications, alert timer and HTTPS route | [ntfy](../docs/ntfy.md), [alerts](../docs/alerts.md) |
+| `chesskit` | Optional public chess-analysis site: build, start, HTTPS route, Homepage card and LAN DNS name | [chesskit](../docs/chesskit.md) |
 | `maintainerr` | Optional LAN-only media maintenance | [maintainerr](../docs/maintainerr.md) |
 | `healthlog` | Optional LAN-only family health record | [healthlog](../docs/healthlog.md) |
 | `vegapunk` | Check an installed Vegapunk and add its Homepage card and LAN DNS name; it is run from its own repository | [vegapunk](../docs/vegapunk.md) |
@@ -73,10 +74,10 @@ Modules import each other by bare name (`import config`).
 | Area | Modules |
 |---|---|
 | Shared plumbing | `cli` (entry-point error handling), `config` (strict `.env` settings, image pins, `HOST_KEYS`), `credentials` (private values: `load`, `read_env`), `runtime` (subprocess, main-stack and project Compose runners, service table), `host` (packages, directories, preflight), `bootstrap` (behind `scripts/setup`) |
-| Nginx and TLS | `proxy` (main routes, HTTP-01), `dns_tls` and `dns_godaddy` (DNS-01), `nginx_site` (install one site file with rollback), `lan_proxy`, `immich_proxy`, `bambuddy_proxy`, `ntfy_proxy` |
+| Nginx and TLS | `proxy` (main routes, HTTP-01), `dns_tls` and `dns_godaddy` (DNS-01), `nginx_site` (install one site file with rollback), `lan_proxy`, `immich_proxy`, `bambuddy_proxy`, `ntfy_proxy`; `chesskit` installs its own site with `nginx_site` |
 | Main stack | `media`, `media_profile`, `media_quality`, `navidrome`, `bazarr`, `searxng`, `media_pool`, `homepage_services` (edit the live Homepage `services.yaml`), `credential_migration` |
 | Jellyfin add-ons | `jellyfin_theme`, `jellyfin_enhanced`, `jellyfin_letterboxd`, `jellyfin_render` (the opt-in GPU render device override) |
-| Optional projects | `adguard`, `immich`, `immich_oauth`, `bambuddy`, `orcaslicer`, `ntfy`, `maintainerr`, `healthlog`, `vegapunk`, `tailscale` |
+| Optional projects | `adguard`, `immich`, `immich_oauth`, `bambuddy`, `orcaslicer`, `ntfy`, `maintainerr`, `chesskit`, `healthlog`, `vegapunk`, `tailscale` |
 | Installed workers | `alerts`, `storage_watchdog`, `dns_godaddy` |
 
 Reuse before writing something new:

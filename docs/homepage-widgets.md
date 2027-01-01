@@ -209,7 +209,8 @@ The dashboard uses seven groups selected by the owner:
 - **Utility:** ntfy, qBittorrent and optional Vegapunk (host and containers, LAN-only).
 - **Networking:** AdGuard Home and OpenSpeedTest.
 - **Images & Videos:** Immich.
-- **Personal:** optional HealthLog (family health record, LAN-only).
+- **Personal:** optional HealthLog (family health record, LAN-only) and optional
+  Chesskit (public chess analysis; a plain link, added by `scripts/chesskit homepage`).
 
 Maintainerr stays with Arr; qBittorrent sits in Utility with ntfy and Vegapunk. Media stays
 first, followed by 3D Print, Utility, Networking, Images & Videos and Personal

@@ -95,6 +95,14 @@ forward was confirmed. Requests to the bare IP now reach the default servers,
 which close the connection. The removed file is backed up privately under
 /var/backups/ohara.
 
+## Chesskit route
+
+`ohara-chesskit.conf` is the public static chess site, installed by
+`sudo scripts/chesskit proxy` from `../chesskit.template` (approved by the owner
+on 2027-01-01). It uses the existing wildcard certificate, redirects HTTP to
+HTTPS, allows only GET/HEAD, and proxies to loopback 8090. See
+[Chesskit](../../../docs/chesskit.md).
+
 ## ntfy route
 
 `ohara-ntfy.conf` records the authenticated notification route activated on

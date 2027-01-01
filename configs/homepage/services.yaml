@@ -85,6 +85,10 @@
         icon: mdi-heart-pulse
         href: "https://health.{{HOMEPAGE_VAR_DOMAIN}}"
         description: Family health record (local network)
+    - Chesskit:
+        icon: mdi-chess-knight
+        href: "https://chess.{{HOMEPAGE_VAR_DOMAIN}}"
+        description: Chess analysis with Stockfish
 - Arr:
     - Seerr:
         icon: jellyseerr.png

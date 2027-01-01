@@ -14,6 +14,7 @@ ignored/private. The scripts resolve their repository root themselves.
 | Media maintenance | `compose/maintainerr.yaml` | `versions/maintainerr.env` | `scripts/maintainerr` |
 | Health record | `compose/healthlog.yaml` | `versions/healthlog.env` | `scripts/healthlog` |
 | Notifications | `compose/ntfy.yaml` | `versions/ntfy.env` | `scripts/ntfy` |
+| Chess analysis | `compose/chesskit.yaml`, built from `configs/chesskit/` | `versions/chesskit.env` (upstream commit and base images) | `scripts/chesskit` |
 
 Reusable main-stack overrides live in `compose/overrides/media-pool.yaml`,
 `compose/overrides/jellyfin-theme.yaml` and

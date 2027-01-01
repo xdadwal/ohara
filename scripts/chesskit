@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Operate optional public Chesskit, a static site built from a pinned upstream commit."""
+
+import argparse
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts/lib'))
+import chesskit
+import cli
+import config
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        'command',
+        choices=['check', 'build', 'up', 'stop', 'status', 'proxy', 'render', 'homepage', 'dns'],
+        help='proxy needs sudo; render prints the Nginx site without installing it',
+    )
+    a = p.parse_args()
+    if a.command in ('check', 'build', 'up', 'stop', 'status'):
+        chesskit.check(ROOT)
+    if a.command == 'build':
+        chesskit.compose(ROOT, ['build', '--pull'], timeout=3600)
+        print('Chesskit image built from the pinned commit; run scripts/chesskit up.')
+    elif a.command == 'up':
+        chesskit.compose(
+            ROOT, ['up', '-d', '--no-build', '--wait', '--wait-timeout', '120'], timeout=300
+        )
+        chesskit.status(ROOT)
+    elif a.command == 'stop':
+        chesskit.compose(ROOT, ['stop'])
+    elif a.command == 'status':
+        chesskit.status(ROOT)
+    elif a.command in ('proxy', 'render', 'homepage', 'dns'):
+        c = config.load(ROOT / '.env')
+        if a.command == 'render':
+            sys.stdout.write(chesskit.render(c, ROOT))
+        else:
+            getattr(chesskit, a.command)(c, ROOT)
+
+
+if __name__ == '__main__':
+    cli.run(main, 'Ohara Chesskit')

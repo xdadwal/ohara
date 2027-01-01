@@ -55,8 +55,8 @@ LAN device -> ISP router (192.168.1.1)
   `https://adguard.DOMAIN` ([lan-services.md](lan-services.md)). Its login is
   the owner's; the server holds it only as `ADGUARD_PASSWORD` for the Homepage
   widget, which reads that dashboard directly.
-- Twenty exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
-  `bazarr`, `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
+- Twenty-one exact rewrites to 192.168.1.101: the apex and `adguard`, `bambuddy`,
+  `bazarr`, `chess` (added 2027-01-01), `health`, `immich`, `lidarr`, `maintainerr`, `music`, `ntfy`, `ohara`,
   `prowlarr`, `qbittorrent`, `radarr`, `searxng` (added 2026-12-13), `seerr`,
   `sonarr`, `speed`, `tv` and `vegapunk` (added 2026-12-09) under the domain.
   They serve [LAN-only routes](lan-services.md) live in that AdGuard.
